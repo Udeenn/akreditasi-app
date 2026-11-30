@@ -998,19 +998,28 @@ class VisitHistory extends Controller
             'Manual Komputer' => 'Akses Mandiri',
         ];
 
+        if ($startYear > $endYear) {
+            [$startYear, $endYear] = [$endYear, $startYear];
+        }
+        if ($startDate > $endDate) {
+            [$startDate, $endDate] = [$endDate, $startDate];
+        }
+
         $groupByFormat = $filterType == 'yearly' ? 'LEFT(visittime, 7)' : 'DATE(visittime)';
         $timeStart = ($filterType == 'yearly') ? "{$startYear}-01-01 00:00:00" : "{$startDate} 00:00:00";
         $timeEnd   = ($filterType == 'yearly') ? "{$endYear}-12-31 23:59:59" : "{$endDate} 23:59:59";
 
-        $cacheKey = 'kunj_gabungan_' . md5(json_encode([
+        $cacheKey = 'kunj_gabungan_v2_' . md5(json_encode([
             $filterType, $startYear, $endYear, $startDate, $endDate, $selectedLokasi
         ]));
 
         return Cache::remember($cacheKey, 3600, function () use ($timeStart, $timeEnd, $selectedLokasi, $lokasiMapping, $groupByFormat) {
-            $applyFilter = function ($q, $locCol) use ($timeStart, $timeEnd, $selectedLokasi, $lokasiMapping) {
+            $dbLoc = $selectedLokasi ? (array_search($selectedLokasi, $lokasiMapping) ?: $selectedLokasi) : 'all';
+            $hasNotes = \App\Repositories\VisitRepository::hasCornerNotesColumn();
+
+            $applyFilter = function ($q, $locCol) use ($timeStart, $timeEnd, $dbLoc) {
                 $q->whereBetween('visittime', [$timeStart, $timeEnd]);
-                if ($selectedLokasi) {
-                    $dbLoc = array_search($selectedLokasi, $lokasiMapping) ?: $selectedLokasi;
+                if ($dbLoc !== 'all') {
                     if ($dbLoc === 'pusat') {
                         $q->where(fn($sub) => $sub->where($locCol, 'pusat')->orWhereNull($locCol)->orWhere($locCol, ''));
                     } else {
@@ -1020,20 +1029,13 @@ class VisitHistory extends Controller
                 return $q;
             };
 
-            $hasNotes = \App\Repositories\VisitRepository::hasCornerNotesColumn();
-            $applyCornerFilter = function ($q) use ($dbLoc, $hasNotes) {
-                if ($dbLoc !== 'all') {
-                    if ($dbLoc === 'pusat') {
-                        if ($hasNotes) {
-                            $q->where(fn($sub) => $sub->where('notes', 'pusat')->orWhereNull('notes')->orWhere('notes', ''));
-                        }
-                    } else {
-                        if ($hasNotes) {
-                            $q->where('notes', $dbLoc);
-                        } else {
-                            $q->whereRaw('1 = 0');
-                        }
-                    }
+            $applyCornerFilter = function ($q) use ($timeStart, $timeEnd, $dbLoc, $hasNotes, $applyFilter) {
+                if ($hasNotes) {
+                    return $applyFilter($q, 'notes');
+                }
+                $q->whereBetween('visittime', [$timeStart, $timeEnd]);
+                if ($dbLoc !== 'all' && $dbLoc !== 'pusat') {
+                    $q->whereRaw('1 = 0');
                 }
                 return $q;
             };

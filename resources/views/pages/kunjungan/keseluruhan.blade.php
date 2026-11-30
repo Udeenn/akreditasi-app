@@ -437,8 +437,9 @@
               const filterType = '{{ $filterType }}';
               if (Object.keys(chartData).length > 0) {
                   const labels = Object.keys(chartData).map(periode => {
-                      let format = filterType === 'yearly' ? 'MMMM YYYY' : 'D MMM YYYY';
-                      return moment(periode).format(format);
+                      return filterType === 'yearly'
+                          ? moment(periode, 'YYYY-MM').format('MMMM YYYY')
+                          : moment(periode).format('D MMM YYYY');
                   });
                   const data = Object.values(chartData);
 

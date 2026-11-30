@@ -371,12 +371,13 @@
 
             if (fullStatistics.length > 0) {
                 // 1. Siapkan Data
-                const chartLabels = fullStatistics.map(item => moment(item.periode).format(filterType === 'daily' ?
-                    'D MMM YYYY' : 'MMM YYYY'));
+                const chartLabels = fullStatistics.map(item => filterType === 'daily'
+                    ? moment(item.periode).format('D MMM YYYY')
+                    : moment(item.periode, 'YYYY-MM').format('MMM YYYY'));
 
-                const chartDataBooks = fullStatistics.map(item => item.jumlah_peminjaman_buku);
-                const chartDataReturns = fullStatistics.map(item => item.jumlah_pengembalian);
-                const chartDataBorrowers = fullStatistics.map(item => item.jumlah_peminjam_unik);
+                const chartDataBooks = fullStatistics.map(item => Number(item.jumlah_issue || 0) + Number(item.jumlah_renew || 0));
+                const chartDataReturns = fullStatistics.map(item => Number(item.jumlah_pengembalian || 0));
+                const chartDataBorrowers = fullStatistics.map(item => Number(item.jumlah_peminjam_unik || 0));
 
                 var options = {
                     series: [
