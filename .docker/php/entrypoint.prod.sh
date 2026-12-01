@@ -29,6 +29,9 @@ php artisan route:cache  2>/dev/null || echo "  WARN: route:cache failed, skippi
 php artisan view:cache   2>/dev/null || echo "  WARN: view:cache failed, skipping"
 php artisan event:cache  2>/dev/null || echo "  WARN: event:cache failed, skipping"
 
+# 4. Warm cache Dashboard di background agar tidak memblokir startup PHP-FPM
+(sleep 3 && php artisan dashboard:warm >/dev/null 2>&1) &
+
 echo "[4/4] Starting PHP-FPM..."
 echo "=========================================="
 echo "  Setup selesai! Menjalankan PHP-FPM..."

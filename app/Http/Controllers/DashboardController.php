@@ -27,7 +27,7 @@ class DashboardController extends Controller
     private function getCachedItemTotals(): array
     {
         try {
-            return Cache::remember('dashboard_item_totals_v1', 3600, function () {
+            return Cache::flexible('dashboard_item_totals_v1', [1800, 86400], function () {
                 $row = M_items::on('mysql2')
                     ->selectRaw("
                         COUNT(DISTINCT CASE WHEN items.itype LIKE 'BK%' THEN items.biblionumber END) AS total_judul_buku,
@@ -66,7 +66,7 @@ class DashboardController extends Controller
     public function totalStatistik()
     {
         try {
-            $kunjunganHarian = Cache::remember('dashboard_kunjungan_harian_' . Carbon::today()->toDateString(), 300, function() {
+            $kunjunganHarian = Cache::flexible('dashboard_kunjungan_harian_' . Carbon::today()->toDateString(), [300, 3600], function() {
                 return M_vishistory::whereBetween('visittime', [
                     Carbon::today()->startOfDay(),
                     Carbon::today()->endOfDay(),
@@ -91,7 +91,7 @@ class DashboardController extends Controller
         // === KUNJUNGAN PER FAKULTAS TAHUN INI ===
         $currentYear = Carbon::now()->year;
         try {
-        $kunjunganFakultas = Cache::remember("dashboard_kunjungan_fakultas_v2_{$currentYear}", 3600, function () use ($currentYear) {
+        $kunjunganFakultas = Cache::flexible("dashboard_kunjungan_fakultas_v2_{$currentYear}", [1800, 86400], function () use ($currentYear) {
             $start = Carbon::createFromDate($currentYear, 1, 1)->startOfDay();
             $end = Carbon::createFromDate($currentYear, 12, 31)->endOfDay();
 
@@ -141,7 +141,7 @@ class DashboardController extends Controller
 
         // === PEMINJAMAN PER FAKULTAS TAHUN INI ===
         try {
-        $peminjamanFakultas = Cache::remember("dashboard_peminjaman_fakultas_v2_{$currentYear}", 3600, function () use ($currentYear) {
+        $peminjamanFakultas = Cache::flexible("dashboard_peminjaman_fakultas_v2_{$currentYear}", [1800, 86400], function () use ($currentYear) {
             $start = Carbon::createFromDate($currentYear, 1, 1)->startOfDay();
             $end = Carbon::createFromDate($currentYear, 12, 31)->endOfDay();
 

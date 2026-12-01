@@ -1,4 +1,3 @@
-
 services:
   # 1. Service Aplikasi (PHP-FPM) - Local Development
   app:
@@ -10,6 +9,8 @@ services:
     volumes:
       - ./.env:/var/www/html/.env
       - .:/var/www/html  # Mount kode lokal agar hot-reload aktif
+      - vendor_data:/var/www/html/vendor  # Simpan vendor di volume Linux agar bebas bottleneck bridge Windows
+      - storage_framework_data:/var/www/html/storage/framework
     extra_hosts:
       - "host-gateway:host-gateway"  # Akses DB eksternal dari container
     networks:
@@ -42,6 +43,10 @@ services:
       - "6379:6379"
     networks:
       - akreditasi-network
+
+volumes:
+  vendor_data:
+  storage_framework_data:
 
 networks:
   akreditasi-network:
