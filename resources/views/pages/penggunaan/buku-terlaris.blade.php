@@ -123,13 +123,8 @@
                         @endif
                     </div>
                     @if ($dataFiksi->hasPages())
-                        <div class="card-footer border-0 d-flex justify-content-between align-items-center">
-                            <small class="text-muted" style="color: var(--bs-secondary-color) !important;">
-                                Showing {{ $dataFiksi->firstItem() }} to {{ $dataFiksi->lastItem() }} of
-                                {{ $dataFiksi->total() }} results
-                            </small>
-                            {{ $dataFiksi->withQueryString()->links('pagination::bootstrap-4') }}
-
+                        <div class="card-footer border-0 py-3 px-4">
+                            {{ $dataFiksi->withQueryString()->links() }}
                         </div>
                     @endif
                 </div>
@@ -206,13 +201,8 @@
                         @endif
                     </div>
                     @if ($dataNonFiksi->hasPages())
-                        <div class="card-footer border-0 d-flex justify-content-between align-items-center">
-                            <small class="text-muted" style="color: var(--bs-secondary-color) !important;">
-                                Showing {{ $dataNonFiksi->firstItem() }} to {{ $dataNonFiksi->lastItem() }} of
-                                {{ $dataNonFiksi->total() }} results
-                            </small>
-                            {{ $dataNonFiksi->withQueryString()->links('pagination::bootstrap-4') }}
-
+                        <div class="card-footer border-0 py-3 px-4">
+                            {{ $dataNonFiksi->withQueryString()->links() }}
                         </div>
                     @endif
                 </div>

@@ -8,7 +8,7 @@
     <link href="{{ asset('vendor/bootstrap/5.3.3/css/bootstrap.min.css') }}" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('vendor/fontawesome/6.5.1/css/all.min.css') }}">
     <link rel="shortcut icon" href="{{ asset('img/logo4.png') }}" type="image/x-icon">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('vendor/inter/inter.css') }}">
     <style>
         :root {
             /* Palet Warna Utama (Sesuai dengan dashboard app.blade.php) */

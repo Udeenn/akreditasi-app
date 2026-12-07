@@ -165,11 +165,11 @@
                     </table>
                 </div>
             </div>
-            <div class="card-footer border-top-0 py-3">
-                <div class="d-flex justify-content-end">
-                    {{ $paginator->links('pagination::bootstrap-5') }}
-                </div>
+            @if ($paginator->hasPages())
+            <div class="card-footer border-top-0 py-3 px-4">
+                {{ $paginator->links() }}
             </div>
+            @endif
         </div>
         @else
         <div class="row justify-content-center mt-5">
@@ -267,9 +267,9 @@
 @endsection
 
 @push('scripts')
-<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-<link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
-<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<link href="{{ asset('vendor/select2/4.1.0-rc.0/css/select2.min.css') }}" rel="stylesheet" />
+<link href="{{ asset('vendor/select2-bootstrap-5-theme/1.3.0/select2-bootstrap-5-theme.min.css') }}" rel="stylesheet" />
+<script src="{{ asset('vendor/select2/4.1.0-rc.0/js/select2.min.js') }}"></script>
 <script>
     $(document).ready(function() {
         $('.select2-prodi').select2({
@@ -374,49 +374,10 @@
         }
 
         function renderPagination(data) {
-            let html = '<ul class="pagination pagination-sm mb-0">';
-            
-            // Prev
-            if (data.current_page > 1) {
-                html += `<li class="page-item"><a class="page-link" href="#" data-page="${data.current_page - 1}">&laquo;</a></li>`;
-            } else {
-                html += `<li class="page-item disabled"><span class="page-link">&laquo;</span></li>`;
-            }
-
-            // Pages
-            let start = Math.max(1, data.current_page - 2);
-            let end = Math.min(data.last_page, data.current_page + 2);
-            
-            if (start > 1) {
-                html += `<li class="page-item"><a class="page-link" href="#" data-page="1">1</a></li>`;
-                if (start > 2) html += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
-            }
-
-            for (let i = start; i <= end; i++) {
-                if (i === data.current_page) {
-                    html += `<li class="page-item active"><span class="page-link">${i}</span></li>`;
-                } else {
-                    html += `<li class="page-item"><a class="page-link" href="#" data-page="${i}">${i}</a></li>`;
-                }
-            }
-
-            if (end < data.last_page) {
-                if (end < data.last_page - 1) html += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
-                html += `<li class="page-item"><a class="page-link" href="#" data-page="${data.last_page}">${data.last_page}</a></li>`;
-            }
-
-            // Next
-            if (data.current_page < data.last_page) {
-                html += `<li class="page-item"><a class="page-link" href="#" data-page="${data.current_page + 1}">&raquo;</a></li>`;
-            } else {
-                html += `<li class="page-item disabled"><span class="page-link">&raquo;</span></li>`;
-            }
-
-            html += '</ul>';
-            $('#modalPagination').html(html);
+            $('#modalPagination').html(AppPagination.renderFromRange(data.current_page, data.last_page));
 
             // Bind click
-            $('#modalPagination .page-link[data-page]').click(function(e) {
+            $('#modalPagination a.page-link[data-page]').click(function(e) {
                 e.preventDefault();
                 loadDetail($(this).data('page'));
             });

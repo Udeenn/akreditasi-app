@@ -203,9 +203,7 @@
                         </div>
                         @if ($dataKunjungan->hasPages())
                             <div class="card-footer px-4 border-0 py-3 bg-transparent">
-                                <div class="d-flex justify-content-end">
-                                    {{ $dataKunjungan->appends(request()->query())->links() }}
-                                </div>
+                                {{ $dataKunjungan->appends(request()->query())->links() }}
                             </div>
                         @endif
                     </div>
@@ -284,8 +282,7 @@
         </div>
     </div>
 
-    {{-- SCRIPT JAVASCRIPT --}}
-    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    {{-- SCRIPT JAVASCRIPT (ApexCharts dimuat di layout utama) --}}
     <script>
         document.addEventListener("DOMContentLoaded", function() {
             // --- Export Buttons Logic ---
@@ -501,37 +498,18 @@
                                     lokasiTableBody.appendChild(tr);
                                 });
 
-                                // Pagination Logic (Simplified)
                                 const pageData = result.pagination_data;
-                                let navHtml = `<nav><ul class="pagination pagination-sm m-0">`;
-
-                                // Prev
-                                navHtml +=
-                                    `<li class="page-item ${!pageData.prev_page_url ? 'disabled' : ''}"><a class="page-link" href="#" data-page="${pageData.current_page - 1}">Previous</a></li>`;
-                                // Pages (Simple Range)
-                                for (let i = 1; i <= pageData.last_page; i++) {
-                                    if (i == 1 || i == pageData.last_page || (i >= pageData.current_page - 1 &&
-                                            i <= pageData.current_page + 1)) {
-                                        navHtml +=
-                                            `<li class="page-item ${i === pageData.current_page ? 'active' : ''}"><a class="page-link" href="#" data-page="${i}">${i}</a></li>`;
-                                    } else if (i == pageData.current_page - 2 || i == pageData.current_page +
-                                        2) {
-                                        navHtml +=
-                                            `<li class="page-item disabled"><span class="page-link">...</span></li>`;
-                                    }
-                                }
-                                // Next
-                                navHtml +=
-                                    `<li class="page-item ${!pageData.next_page_url ? 'disabled' : ''}"><a class="page-link" href="#" data-page="${pageData.current_page + 1}">Next</a></li>`;
-                                navHtml += `</ul></nav>`;
-
-                                paginationLinks.innerHTML = navHtml;
+                                paginationLinks.innerHTML = AppPagination.renderFromRange(
+                                    pageData.current_page,
+                                    pageData.last_page,
+                                    { windowSize: 1 }
+                                );
 
                                 // Add Event Listeners for Pagination
                                 paginationLinks.querySelectorAll('a.page-link').forEach(link => {
                                     link.addEventListener('click', (e) => {
                                         e.preventDefault();
-                                        const newPage = e.target.getAttribute('data-page');
+                                        const newPage = link.getAttribute('data-page');
                                         if (newPage && newPage > 0) fetchLokasiData(cardnumber,
                                             tahunBulan, newPage);
                                     });

@@ -152,7 +152,7 @@ class PeminjamanApiController extends Controller
                     'issues.issuedate',
                     'issues.returndate',
                     'issues.lastreneweddate',
-                    'issues.renewals',
+                    'issues.renewals_count as renewals',
                     'issues.auto_renew',
                     'issues.timestamp'
                 )

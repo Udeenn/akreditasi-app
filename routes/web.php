@@ -76,9 +76,7 @@ Route::middleware('auth')->group(function () {
     // Statistik Kunjungan
     // =============================================
     Route::prefix('kunjungan')->name('kunjungan.')->group(function () {
-        Route::get('/prodi-data', [VisitHistory::class, 'getProdiDataJSON'])->name('prodiData');
         Route::get('/prodi', [VisitHistory::class, 'kunjunganProdiTable'])->name('prodi');
-        Route::get('/prodi/data', [VisitHistory::class, 'getProdiData'])->name('prodi.data');
         Route::get('/harian', [VisitHistory::class, 'kunjunganTanggalTable'])->name('tanggalTable');
         Route::get('/fakultas', [VisitHistory::class, 'kunjunganFakultasTable'])->name('fakultasTable');
         Route::get('/fakultas/export', [VisitHistory::class, 'exportCsvFakultas'])->name('fakultasExport')->middleware('throttle:exports');
@@ -170,7 +168,7 @@ Route::middleware('auth')->group(function () {
     Route::prefix('reward')->name('reward.')->group(function () {
         Route::get('/pemustaka-teraktif', [RewardController::class, 'pemustakaTeraktif'])->name('pemustaka_teraktif');
         Route::get('/pemustaka-teraktif/export-csv', [RewardController::class, 'exportCsvPemustakaTeraktif'])->name('export_csv_pemustaka_teraktif')->middleware('throttle:exports');
-        Route::get('/peminjam-teraktif', [RewardController::class, 'peminjamTeraktif'])->name('peminjam_teraktif');
+        Route::redirect('/peminjam-teraktif', '/reward/pemustaka-teraktif', 301)->name('peminjam_teraktif');
         Route::get('/peminjam-teraktif/export-csv', [RewardController::class, 'exportCsvPeminjamTeraktif'])->name('export_csv_peminjam_teraktif')->middleware('throttle:exports');
     });
 

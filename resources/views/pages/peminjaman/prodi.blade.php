@@ -3,10 +3,10 @@
 @section('title', 'Statistik Peminjaman per Program Studi')
 
 @push('styles')
-    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link href="{{ asset('vendor/select2/4.1.0-rc.0/css/select2.min.css') }}" rel="stylesheet" />
     <link rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" />
-    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css">
+        href="{{ asset('vendor/select2-bootstrap-5-theme/1.3.0/select2-bootstrap-5-theme.min.css') }}" />
+    <link rel="stylesheet" href="{{ asset('vendor/datatables/1.13.7/css/dataTables.bootstrap5.min.css') }}">
     {{-- Shared styles loaded from unified-components.css --}}
     <style>
         /* === PAGE-SPECIFIC: #yajraTable DataTables transparency overrides === */
@@ -443,11 +443,11 @@
 @endsection
 
 @push('scripts')
-    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
-    <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/moment@2.29.1/moment.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/moment@2.29.1/locale/id.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="{{ asset('vendor/datatables/1.13.7/js/jquery.dataTables.min.js') }}"></script>
+    <script src="{{ asset('vendor/datatables/1.13.7/js/dataTables.bootstrap5.min.js') }}"></script>
+    <script src="{{ asset('vendor/moment/2.29.4/moment.min.js') }}"></script>
+    <script src="{{ asset('vendor/moment/2.29.4/locale/id.js') }}"></script>
+    <script src="{{ asset('vendor/select2/4.1.0-rc.0/js/select2.min.js') }}"></script>
 
     <script>
         // --- LOADING ON FORM SUBMIT ---
@@ -490,13 +490,9 @@
             // --- DATATABLES INIT ---
             var table = $('#yajraTable').DataTable({
                 "language": {
-                    "url": "//cdn.datatables.net/plug-ins/1.13.7/i18n/id.json",
+                    "url": "{{ asset('vendor/datatables/1.13.7/i18n/id.json') }}",
                     "thousands": ".",
-                    "decimal": ",",
-                    "paginate": {
-                        "previous": "Sebelumnya",
-                        "next": "Selanjutnya"
-                    }
+                    "decimal": ","
                 },
                 "paging": true,
                 "lengthChange": true,
@@ -700,9 +696,10 @@
             });
 
             modalPaginationContainer.addEventListener('click', function(event) {
-                if (event.target.tagName === 'A' && event.target.classList.contains('page-link')) {
+                const anchor = event.target.closest('a.page-link');
+                if (anchor) {
                     event.preventDefault();
-                    const url = event.target.href;
+                    const url = anchor.href;
                     if (url && url !== '#') fetchDetailData(url);
                 }
             });
@@ -752,18 +749,7 @@
                         </tr>`;
                     });
                     detailTbody.innerHTML = rows;
-
-                    let nav = '<nav><ul class="pagination pagination-sm justify-content-center mb-0">';
-                    if (paginator.prev_page_url) nav +=
-                        `<li class="page-item"><a class="page-link" href="${paginator.prev_page_url}">&laquo;</a></li>`;
-                    else nav += `<li class="page-item disabled"><span class="page-link">&laquo;</span></li>`;
-                    nav +=
-                        `<li class="page-item disabled"><span class="page-link">Halaman ${paginator.current_page} dari ${paginator.last_page}</span></li>`;
-                    if (paginator.next_page_url) nav +=
-                        `<li class="page-item"><a class="page-link" href="${paginator.next_page_url}">&raquo;</a></li>`;
-                    else nav += `<li class="page-item disabled"><span class="page-link">&raquo;</span></li>`;
-                    nav += '</ul></nav>';
-                    modalPaginationContainer.innerHTML = nav;
+                    modalPaginationContainer.innerHTML = AppPagination.renderCompactStatus(paginator);
                 }
             }
 

@@ -29,9 +29,7 @@
     <link rel="icon" href="{{ asset('img/logo4.png') }}?v={{ filemtime(public_path('img/logo4.png')) }}" type="image/png">
     <link rel="shortcut icon" href="{{ asset('img/logo4.png') }}?v={{ filemtime(public_path('img/logo4.png')) }}" type="image/png">
     {{-- CSS LINKS — served locally to avoid CDN blocks (ad blockers & tracking prevention) --}}
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="{{ asset('vendor/inter/inter.css') }}">
     <link href="{{ asset('vendor/bootstrap/5.3.3/css/bootstrap.min.css') }}" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('vendor/fontawesome/6.5.1/css/all.min.css') }}">
     <link rel="stylesheet" href="{{ asset('vendor/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css') }}">
@@ -377,8 +375,9 @@
     <script src="{{ asset('vendor/bootstrap/5.3.3/js/bootstrap.bundle.min.js') }}"></script>
     {{-- NProgress: harus dimuat sebelum inline script yang memakainya --}}
     <script src="{{ asset('vendor/nprogress/0.2.0/nprogress.min.js') }}"></script>
-    {{-- ApexCharts --}}
+    {{-- ApexCharts & Shared Pagination Helper --}}
     <script src="{{ asset('vendor/apexcharts/apexcharts.min.js') }}"></script>
+    <script src="{{ asset('js/app-pagination.js') }}?v={{ filemtime(public_path('js/app-pagination.js')) }}"></script>
     @stack('scripts')
     @include('layouts.app-scripts')
 </body>

@@ -1,37 +1,46 @@
 @if ($paginator->hasPages())
-    <nav class="d-flex justify-items-center justify-content-between w-100">
-        <div class="d-flex justify-content-between flex-fill d-sm-none">
-            <ul class="pagination">
-                {{-- Previous Page Link --}}
+    @php
+        $chevronLeft = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="pg-chevron-icon" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
+        $chevronRight = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="pg-chevron-icon" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
+    @endphp
+    <nav class="d-flex align-items-center justify-content-between w-100" aria-label="Navigasi halaman">
+        {{-- Mobile Compact View (< 576px) --}}
+        <div class="d-flex flex-column align-items-center gap-2 flex-fill d-sm-none">
+            <ul class="pagination pagination-sm justify-content-center">
                 @if ($paginator->onFirstPage())
-                    <li class="page-item disabled" aria-disabled="true">
-                        <span class="page-link">@lang('pagination.previous')</span>
+                    <li class="page-item disabled" aria-disabled="true" aria-label="Sebelumnya">
+                        <span class="page-link" aria-hidden="true">{!! $chevronLeft !!}</span>
                     </li>
                 @else
                     <li class="page-item">
-                        <a class="page-link" href="{{ $paginator->previousPageUrl() }}" rel="prev">@lang('pagination.previous')</a>
+                        <a class="page-link" href="{{ $paginator->previousPageUrl() }}" rel="prev" aria-label="Sebelumnya" title="Sebelumnya">{!! $chevronLeft !!}</a>
                     </li>
                 @endif
 
-                {{-- Next Page Link --}}
+                <li class="page-item pg-status disabled" aria-current="page">
+                    <span class="page-link">Hal {{ $paginator->currentPage() }} / {{ $paginator->lastPage() }}</span>
+                </li>
+
                 @if ($paginator->hasMorePages())
                     <li class="page-item">
-                        <a class="page-link" href="{{ $paginator->nextPageUrl() }}" rel="next">@lang('pagination.next')</a>
+                        <a class="page-link" href="{{ $paginator->nextPageUrl() }}" rel="next" aria-label="Selanjutnya" title="Selanjutnya">{!! $chevronRight !!}</a>
                     </li>
                 @else
-                    <li class="page-item disabled" aria-disabled="true">
-                        <span class="page-link">@lang('pagination.next')</span>
+                    <li class="page-item disabled" aria-disabled="true" aria-label="Selanjutnya">
+                        <span class="page-link" aria-hidden="true">{!! $chevronRight !!}</span>
                     </li>
                 @endif
             </ul>
+            <div class="pagination-summary">
+                Menampilkan <span class="fw-semibold">{{ number_format($paginator->firstItem(), 0, ',', '.') }}&ndash;{{ number_format($paginator->lastItem(), 0, ',', '.') }}</span> dari <span class="fw-semibold">{{ number_format($paginator->total(), 0, ',', '.') }}</span> entri
+            </div>
         </div>
 
-        <div class="d-none flex-sm-fill d-sm-flex align-items-sm-center justify-content-sm-between">
-            <div class="text-muted">
+        {{-- Desktop View (>= 576px) --}}
+        <div class="d-none flex-sm-fill d-sm-flex flex-wrap align-items-sm-center justify-content-sm-between gap-2">
+            <div class="pagination-summary">
                 Menampilkan
-                <span class="fw-semibold">{{ $paginator->firstItem() }}</span>
-                sampai
-                <span class="fw-semibold">{{ $paginator->lastItem() }}</span>
+                <span class="fw-semibold">{{ number_format($paginator->firstItem(), 0, ',', '.') }}&ndash;{{ number_format($paginator->lastItem(), 0, ',', '.') }}</span>
                 dari
                 <span class="fw-semibold">{{ number_format($paginator->total(), 0, ',', '.') }}</span>
                 entri
@@ -42,11 +51,11 @@
                     {{-- Previous Page Link --}}
                     @if ($paginator->onFirstPage())
                         <li class="page-item disabled" aria-disabled="true" aria-label="Sebelumnya">
-                            <span class="page-link" aria-hidden="true">Sebelumnya</span>
+                            <span class="page-link" aria-hidden="true">{!! $chevronLeft !!}</span>
                         </li>
                     @else
                         <li class="page-item">
-                            <a class="page-link" href="{{ $paginator->previousPageUrl() }}" rel="prev" aria-label="Sebelumnya">Sebelumnya</a>
+                            <a class="page-link" href="{{ $paginator->previousPageUrl() }}" rel="prev" aria-label="Sebelumnya" title="Sebelumnya">{!! $chevronLeft !!}</a>
                         </li>
                     @endif
 
@@ -54,7 +63,7 @@
                     @foreach ($elements as $element)
                         {{-- "Three Dots" Separator --}}
                         @if (is_string($element))
-                            <li class="page-item disabled" aria-disabled="true"><span class="page-link">{{ $element }}</span></li>
+                            <li class="page-item disabled" aria-disabled="true"><span class="page-link pg-ellipsis">{{ $element }}</span></li>
                         @endif
 
                         {{-- Array Of Links --}}
@@ -72,11 +81,11 @@
                     {{-- Next Page Link --}}
                     @if ($paginator->hasMorePages())
                         <li class="page-item">
-                            <a class="page-link" href="{{ $paginator->nextPageUrl() }}" rel="next" aria-label="Selanjutnya">Selanjutnya</a>
+                            <a class="page-link" href="{{ $paginator->nextPageUrl() }}" rel="next" aria-label="Selanjutnya" title="Selanjutnya">{!! $chevronRight !!}</a>
                         </li>
                     @else
                         <li class="page-item disabled" aria-disabled="true" aria-label="Selanjutnya">
-                            <span class="page-link" aria-hidden="true">Selanjutnya</span>
+                            <span class="page-link" aria-hidden="true">{!! $chevronRight !!}</span>
                         </li>
                     @endif
                 </ul>

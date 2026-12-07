@@ -602,9 +602,9 @@ document.addEventListener('DOMContentLoaded', function () {
                             ${[25, 50, 100].map(n => `<option value="${n}" ${n === state.perPage ? 'selected' : ''}>${n}/hal</option>`).join('')}
                         </select>
                     </div>
-                    <div class="btn-group btn-group-sm">
-                        <button type="button" class="btn btn-outline-secondary ai-pg-prev py-0 px-2" ${state.page <= 1 || state.loading ? 'disabled' : ''}>&laquo; Prev</button>
-                        <button type="button" class="btn btn-outline-secondary ai-pg-next py-0 px-2" ${state.page >= totalPages || state.loading ? 'disabled' : ''}>Next &raquo;</button>
+                    <div class="d-flex align-items-center gap-1">
+                        <button type="button" class="ai-pg-btn ai-pg-prev" aria-label="Sebelumnya" title="Sebelumnya" ${state.page <= 1 || state.loading ? 'disabled' : ''}>${AppPagination.chevronLeft}</button>
+                        <button type="button" class="ai-pg-btn ai-pg-next" aria-label="Selanjutnya" title="Selanjutnya" ${state.page >= totalPages || state.loading ? 'disabled' : ''}>${AppPagination.chevronRight}</button>
                     </div>
                 `;
             }

@@ -184,9 +184,7 @@
                         </div>
                         @if ($borrowingHistory->isNotEmpty())
                         <div class="card-footer px-4 py-3 border-0 bg-transparent">
-                            <div class="d-flex justify-content-end">
-                                {{ $borrowingHistory->appends(request()->input())->links() }}
-                            </div>
+                            {{ $borrowingHistory->appends(request()->input())->links() }}
                         </div>
                         @endif
                     </div>
@@ -254,9 +252,7 @@
                         </div>
                         @if ($returnHistory->isNotEmpty())
                         <div class="card-footer px-4 py-3 border-0 bg-transparent">
-                            <div class="d-flex justify-content-end">
-                                {{ $returnHistory->appends(request()->input())->links() }}
-                            </div>
+                            {{ $returnHistory->appends(request()->input())->links() }}
                         </div>
                         @endif
                     </div>

@@ -128,14 +128,14 @@
     </div>
 
     @push('scripts')
-        <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.11.5/css/dataTables.bootstrap5.min.css" />
-        <script type="text/javascript" src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
-        <script type="text/javascript" src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap5.min.js"></script>
+        <link rel="stylesheet" type="text/css" href="{{ asset('vendor/datatables/1.13.7/css/dataTables.bootstrap5.min.css') }}" />
+        <script type="text/javascript" src="{{ asset('vendor/datatables/1.13.7/js/jquery.dataTables.min.js') }}"></script>
+        <script type="text/javascript" src="{{ asset('vendor/datatables/1.13.7/js/dataTables.bootstrap5.min.js') }}"></script>
         <script>
             $(document).ready(function() {
                 var table = $('#myTablePeriodikal').DataTable({
                     "language": {
-                        "url": "//cdn.datatables.net/plug-ins/1.11.5/i18n/id.json"
+                        "url": "{{ asset('vendor/datatables/1.13.7/i18n/id.json') }}"
                     },
                     "paging": true,
                     "lengthChange": true,

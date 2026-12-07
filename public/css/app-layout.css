@@ -603,25 +603,206 @@
             --bs-alert-color: var(--text-dark);
         }
 
-        body.dark-mode .pagination .page-link {
-            background-color: #1e293b;
-            border-color: var(--border-color);
-            color: var(--text-light);
+        /* === UNIFIED PAGINATION (Soft Rounded Floating Pills) === */
+        .pagination,
+        div.dataTables_wrapper div.dataTables_paginate ul.pagination {
+            --pg-bg: #ffffff;
+            --pg-border: #e2e8f0;
+            --pg-color: #475569;
+            --pg-hover-bg: rgba(74, 105, 255, 0.08);
+            --pg-hover-border: rgba(74, 105, 255, 0.38);
+            --pg-hover-color: #4A69FF;
+            --pg-active-bg: linear-gradient(135deg, #4A69FF 0%, #3b54cc 100%);
+            --pg-active-shadow: 0 4px 12px rgba(74, 105, 255, 0.28);
+            --pg-disabled-bg: #f8fafc;
+            --pg-disabled-color: #94a3b8;
+            --pg-disabled-border: #e2e8f0;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            margin: 0;
         }
 
-        body.dark-mode .pagination .page-link:hover {
-            background-color: #334155;
+        .pagination .page-item,
+        div.dataTables_wrapper div.dataTables_paginate ul.pagination li.paginate_button.page-item {
+            margin: 0;
         }
 
-        body.dark-mode .pagination .page-item.active .page-link {
-            background-color: var(--primary-color);
-            border-color: var(--primary-color);
-            color: #fff;
+        .pagination .page-item .page-link,
+        .pagination .page-item:first-child .page-link,
+        .pagination .page-item:last-child .page-link,
+        div.dataTables_wrapper div.dataTables_paginate ul.pagination li.paginate_button.page-item .page-link {
+            border-radius: 10px;
+            margin-left: 0;
+            min-width: 36px;
+            height: 36px;
+            padding: 0 0.72rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            line-height: 1;
+            color: var(--pg-color);
+            background-color: var(--pg-bg);
+            border: 1px solid var(--pg-border);
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+            user-select: none;
+            text-decoration: none;
         }
 
-        body.dark-mode .pagination .page-item.disabled .page-link {
-            color: #4b5563;
+        .pagination.pagination-sm .page-item .page-link,
+        div.dataTables_wrapper div.dataTables_paginate ul.pagination.pagination-sm li.paginate_button.page-item .page-link {
+            min-width: 32px;
+            height: 32px;
+            padding: 0 0.6rem;
+            font-size: 0.8rem;
+            border-radius: 9px;
+        }
+
+        .pagination .page-item:not(.active):not(.disabled) .page-link:hover,
+        div.dataTables_wrapper div.dataTables_paginate ul.pagination li.paginate_button.page-item:not(.active):not(.disabled) .page-link:hover {
+            background-color: var(--pg-hover-bg);
+            border-color: var(--pg-hover-border);
+            color: var(--pg-hover-color);
+            transform: translateY(-1px);
+            box-shadow: 0 3px 8px rgba(74, 105, 255, 0.12);
+        }
+
+        .pagination .page-item .page-link:focus-visible,
+        div.dataTables_wrapper div.dataTables_paginate ul.pagination li.paginate_button.page-item .page-link:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(74, 105, 255, 0.22);
+            border-color: #4A69FF;
+        }
+
+        .pagination .page-item.active .page-link,
+        div.dataTables_wrapper div.dataTables_paginate ul.pagination li.paginate_button.page-item.active .page-link {
+            background: var(--pg-active-bg);
+            border-color: #4A69FF;
+            color: #ffffff;
+            box-shadow: var(--pg-active-shadow);
+            transform: none;
+        }
+
+        .pagination .page-item.disabled .page-link,
+        div.dataTables_wrapper div.dataTables_paginate ul.pagination li.paginate_button.page-item.disabled .page-link {
+            background-color: var(--pg-disabled-bg);
+            border-color: var(--pg-disabled-border);
+            color: var(--pg-disabled-color);
+            box-shadow: none;
+            opacity: 0.65;
+            cursor: default;
+            transform: none;
+        }
+
+        .pagination .page-item.disabled .page-link.pg-ellipsis {
             background-color: transparent;
+            border-color: transparent;
+            box-shadow: none;
+            min-width: 24px;
+            padding: 0 0.25rem;
+            opacity: 0.8;
+        }
+
+        .pagination .page-item.pg-status .page-link {
+            background-color: var(--pg-hover-bg);
+            border-color: rgba(74, 105, 255, 0.2);
+            color: #4A69FF;
+            opacity: 1;
+            padding: 0 0.85rem;
+        }
+
+        .pagination-summary {
+            font-size: 0.83rem;
+            color: #64748b;
+            line-height: 1.4;
+        }
+
+        .pagination-summary strong,
+        .pagination-summary .fw-semibold {
+            color: var(--text-dark, #1e293b);
+            font-weight: 600;
+        }
+
+        .pg-chevron-icon {
+            display: block;
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
+        }
+
+        .ai-table-pager .ai-pg-btn {
+            border-radius: 8px;
+            min-width: 30px;
+            height: 28px;
+            padding: 0 0.55rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: #475569;
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            transition: all 0.16s ease;
+        }
+
+        .ai-table-pager .ai-pg-btn:not(:disabled):hover {
+            background-color: rgba(74, 105, 255, 0.1);
+            border-color: rgba(74, 105, 255, 0.4);
+            color: #4A69FF;
+        }
+
+        .ai-table-pager .ai-pg-btn:disabled {
+            opacity: 0.45;
+            cursor: default;
+        }
+
+        body.dark-mode .pagination,
+        body.dark-mode div.dataTables_wrapper div.dataTables_paginate ul.pagination {
+            --pg-bg: #1e293b;
+            --pg-border: #334155;
+            --pg-color: #cbd5e1;
+            --pg-hover-bg: rgba(99, 102, 241, 0.18);
+            --pg-hover-border: rgba(129, 140, 248, 0.45);
+            --pg-hover-color: #a5b4fc;
+            --pg-active-bg: linear-gradient(135deg, #4A69FF 0%, #3b54cc 100%);
+            --pg-active-shadow: 0 4px 12px rgba(74, 105, 255, 0.38);
+            --pg-disabled-bg: rgba(15, 23, 42, 0.5);
+            --pg-disabled-color: #475569;
+            --pg-disabled-border: #1e293b;
+        }
+
+        body.dark-mode .pagination .page-item.pg-status .page-link {
+            background-color: rgba(74, 105, 255, 0.16);
+            border-color: rgba(129, 140, 248, 0.28);
+            color: #a5b4fc;
+        }
+
+        body.dark-mode .pagination-summary {
+            color: #94a3b8;
+        }
+
+        body.dark-mode .pagination-summary strong,
+        body.dark-mode .pagination-summary .fw-semibold {
+            color: #e2e8f0;
+        }
+
+        body.dark-mode .ai-table-pager .ai-pg-btn {
+            background-color: #1e293b;
+            border-color: #334155;
+            color: #cbd5e1;
+        }
+
+        body.dark-mode .ai-table-pager .ai-pg-btn:not(:disabled):hover {
+            background-color: rgba(99, 102, 241, 0.2);
+            border-color: rgba(129, 140, 248, 0.45);
+            color: #a5b4fc;
         }
 
         /* FAB Dark Mode */

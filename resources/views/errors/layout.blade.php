@@ -7,9 +7,7 @@
     <link rel="icon" href="{{ asset('img/logo4.png') }}?v={{ filemtime(public_path('img/logo4.png')) }}" type="image/png">
     <link rel="shortcut icon" href="{{ asset('img/logo4.png') }}?v={{ filemtime(public_path('img/logo4.png')) }}" type="image/png">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" crossorigin="anonymous">
+    <link rel="stylesheet" href="{{ asset('vendor/inter/inter.css') }}">
 
     <link href="{{ asset('vendor/bootstrap/5.3.3/css/bootstrap.min.css') }}" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/unified-components.css') }}?v={{ filemtime(public_path('css/unified-components.css')) }}">

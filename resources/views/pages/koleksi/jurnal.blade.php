@@ -3,9 +3,9 @@
 @section('title', 'Statistik Koleksi Journal')
 
 @push('styles')
-    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link href="{{ asset('vendor/select2/4.1.0-rc.0/css/select2.min.css') }}" rel="stylesheet" />
     <link rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" />
+        href="{{ asset('vendor/select2-bootstrap-5-theme/1.3.0/select2-bootstrap-5-theme.min.css') }}" />
 @endpush
 
 @section('content')
@@ -127,10 +127,10 @@
     </div>
 
     @push('scripts')
-        <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
-        <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
-        <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+        <link rel="stylesheet" href="{{ asset('vendor/datatables/1.13.7/css/dataTables.bootstrap5.min.css') }}" />
+        <script src="{{ asset('vendor/datatables/1.13.7/js/jquery.dataTables.min.js') }}"></script>
+        <script src="{{ asset('vendor/datatables/1.13.7/js/dataTables.bootstrap5.min.js') }}"></script>
+        <script src="{{ asset('vendor/select2/4.1.0-rc.0/js/select2.min.js') }}"></script>
         <script>
             $(document).ready(function() {
                 $('#prodi').select2({
@@ -140,7 +140,7 @@
 
                 var table = $('#myTableJurnal').DataTable({
                     "language": {
-                        "url": "//cdn.datatables.net/plug-ins/1.11.5/i18n/id.json"
+                        "url": "{{ asset('vendor/datatables/1.13.7/i18n/id.json') }}"
                     },
                     "paging": true,
                     "lengthChange": true,

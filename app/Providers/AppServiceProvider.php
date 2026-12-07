@@ -35,7 +35,14 @@ class AppServiceProvider extends ServiceProvider
         });
         Schema::defaultStringLength(191);
 
-        if (request()->header('x-forwarded-proto') === 'https' || request()->isSecure() || $this->app->environment('production')) {
+        if (
+            ! $this->app->runningUnitTests()
+            && (
+                $this->app->environment('production')
+                || ($this->app->bound('request') && request()->isSecure())
+                || str_starts_with((string) config('app.url'), 'https://')
+            )
+        ) {
             \Illuminate\Support\Facades\URL::forceScheme('https');
         }
 

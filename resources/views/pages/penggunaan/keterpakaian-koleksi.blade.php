@@ -239,8 +239,7 @@
 </div>
 
 
-<script src="https://cdn.jsdelivr.net/npm/moment@2.29.1/moment.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+<script src="{{ asset('vendor/moment/2.29.4/moment.min.js') }}"></script>
 <script>
     document.addEventListener("DOMContentLoaded", function() {
         const exportCsvButton = document.getElementById('exportCsvBtn');
@@ -366,23 +365,7 @@
             `;
                 });
                 detailBukuTbody.innerHTML = allRowsHtml;
-
-                let paginationHtml = '<nav><ul class="pagination pagination-sm justify-content-center mb-0">';
-                if (result.links) {
-                    result.links.forEach(link => {
-                        if (link.url) {
-                            let label = link.label.replace(/&laquo;|&raquo;/g, '').trim();
-                            if (label === 'Previous') label = '<i class="fas fa-chevron-left small"></i>';
-                            if (label === 'Next') label = '<i class="fas fa-chevron-right small"></i>';
-                            paginationHtml += `
-                        <li class="page-item ${link.active ? 'active' : ''} ${!link.url ? 'disabled' : ''}">
-                            <a class="page-link shadow-none" href="${link.url}">${label}</a>
-                        </li>`;
-                        }
-                    });
-                }
-                paginationHtml += '</ul></nav>';
-                detailBukuPaginationContainer.innerHTML = paginationHtml;
+                detailBukuPaginationContainer.innerHTML = AppPagination.renderLaravelLinks(result.links);
             } else {
                 detailBukuTbody.innerHTML =
                     '<tr><td colspan="4" class="text-center py-5"><i class="fas fa-info-circle fa-2x text-muted mb-2 opacity-50"></i><p class="text-muted mb-0">Tidak ada data detail.</p></td></tr>';

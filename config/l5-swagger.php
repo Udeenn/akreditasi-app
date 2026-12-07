@@ -2,6 +2,7 @@
 
 return [
     'default' => 'default',
+    'enabled' => env('L5_SWAGGER_ENABLED', env('APP_ENV') !== 'production'),
     'documentations' => [
         'default' => [
             'api' => [
@@ -66,10 +67,10 @@ return [
              * Middleware allows to prevent unexpected access to API documentation
              */
             'middleware' => [
-                'api' => [],
-                'asset' => [],
-                'docs' => [],
-                'oauth2_callback' => [],
+                'api' => ['web', 'auth', 'admin', \App\Http\Middleware\EnsureSwaggerEnabled::class],
+                'asset' => ['web', 'auth', 'admin', \App\Http\Middleware\EnsureSwaggerEnabled::class],
+                'docs' => ['web', 'auth', 'admin', \App\Http\Middleware\EnsureSwaggerEnabled::class],
+                'oauth2_callback' => ['web', 'auth', 'admin', \App\Http\Middleware\EnsureSwaggerEnabled::class],
             ],
 
             /*

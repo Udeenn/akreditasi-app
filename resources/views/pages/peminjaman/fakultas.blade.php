@@ -3,7 +3,7 @@
 @section('title', 'Statistik Peminjaman per Fakultas')
 
 @push('styles')
-    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="{{ asset('vendor/datatables/1.13.7/css/dataTables.bootstrap5.min.css') }}">
     {{-- Shared styles loaded from unified-components.css --}}
     <style>
         /* === PAGE-SPECIFIC: Child Rows (Accordion) Styling === */
@@ -353,15 +353,13 @@
 @endsection
 
 @push('scripts')
-    <!-- jQuery & DataTables JS -->
-    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
-    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
-    <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+    <!-- DataTables JS (jQuery & ApexCharts dimuat di layout utama) -->
+    <script src="{{ asset('vendor/datatables/1.13.7/js/jquery.dataTables.min.js') }}"></script>
+    <script src="{{ asset('vendor/datatables/1.13.7/js/dataTables.bootstrap5.min.js') }}"></script>
 
-    <!-- ApexCharts & Moment.js -->
-    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
-    <script src="https://cdn.jsdelivr.net/npm/moment@2.29.1/moment.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/moment@2.29.1/locale/id.js"></script>
+    <!-- Moment.js -->
+    <script src="{{ asset('vendor/moment/2.29.4/moment.min.js') }}"></script>
+    <script src="{{ asset('vendor/moment/2.29.4/locale/id.js') }}"></script>
 
     <script>
         $(document).ready(function() {
@@ -416,7 +414,7 @@
             if ($('#peminjamanFakultasTable').length) {
                 var table = $('#peminjamanFakultasTable').DataTable({
                     "language": {
-                        "url": "//cdn.datatables.net/plug-ins/1.13.7/i18n/id.json",
+                        "url": "{{ asset('vendor/datatables/1.13.7/i18n/id.json') }}",
                         "thousands": ".",
                         "decimal": ","
                     },

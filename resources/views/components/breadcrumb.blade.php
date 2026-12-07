@@ -190,7 +190,7 @@ $showBreadcrumb = $crumbs !== null && $currentRoute !== 'dashboard';
     <div class="d-flex align-items-md-center justify-content-between flex-column flex-md-row gap-3">
         <div class="d-flex align-items-center gap-3">
             <div class="stat-icon" style="background: rgba(74,105,255,0.15); color: #4A69FF;">
-                <i class="{{ $icon }}"></i>
+                <x-icon :name="$icon" size="20" />
             </div>
             <div>
                 <h4 class="fw-bold mb-0" style="color: var(--text-dark);">{{ $heroTitle }}</h4>

@@ -8,8 +8,6 @@ use App\Models\M_eprodi;
 use App\Models\M_items;
 use App\Models\M_viscorner;
 use App\Models\M_vishistory;
-use App\Models\M_issues;
-use App\Models\M_oldissues;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -68,16 +66,16 @@ class DashboardApiController extends Controller
 
             // Peminjaman Berlangsung - Cache 15 menit
             $totalPeminjaman = Cache::remember('dashboard_total_peminjaman', 900, function() {
-                return M_issues::on('mysql2')->count();
+                return DB::connection('mysql2')->table('issues')->count();
             });
 
             // Peminjaman Hari Ini - Cache 5 menit
             $totalSirkulasi = Cache::remember('dashboard_sirkulasi_harian_' . Carbon::today()->toDateString(), 300, function() use ($todayStart, $todayEnd) {
-                $issuesToday = M_issues::on('mysql2')
+                $issuesToday = DB::connection('mysql2')->table('issues')
                     ->whereBetween('issuedate', [$todayStart, $todayEnd])
                     ->count();
 
-                $oldIssuesToday = M_oldissues::on('mysql2')
+                $oldIssuesToday = DB::connection('mysql2')->table('old_issues')
                     ->whereBetween('issuedate', [$todayStart, $todayEnd])
                     ->count();
 

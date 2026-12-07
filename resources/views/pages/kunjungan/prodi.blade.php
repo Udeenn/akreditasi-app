@@ -3,9 +3,9 @@
 @section('title', 'Statistik Kunjungan Prodi')
 
 @push('styles')
-    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css">
-    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" />
+    <link rel="stylesheet" href="{{ asset('vendor/datatables/1.13.7/css/dataTables.bootstrap5.min.css') }}">
+    <link href="{{ asset('vendor/select2/4.1.0-rc.0/css/select2.min.css') }}" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ asset('vendor/select2-bootstrap-5-theme/1.3.0/select2-bootstrap-5-theme.min.css') }}" />
     {{-- Shared styles loaded from unified-components.css --}}
 @endpush
 
@@ -277,13 +277,8 @@
                             </div>
 
                             {{-- Pagination --}}
-                            <div class="d-flex justify-content-between align-items-center p-3 border-top">
-                                <div class="small text-muted">
-                                    Menampilkan {{ $data->firstItem() ?? 0 }} s/d {{ $data->lastItem() ?? 0 }} dari {{ $data->total() }} data
-                                </div>
-                                <div>
-                                    {{ $data->appends(request()->query())->links() }}
-                                </div>
+                            <div class="p-3 border-top">
+                                {{ $data->appends(request()->query())->links() }}
                             </div>
                         </div>
                     </div>
@@ -373,8 +368,8 @@
 @endsection
 
 @push('scripts')
-<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment-with-locales.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script src="{{ asset('vendor/moment/2.29.4/moment-with-locales.min.js') }}"></script>
+<script src="{{ asset('vendor/select2/4.1.0-rc.0/js/select2.min.js') }}"></script>
 <script>
     document.addEventListener("DOMContentLoaded", function() {
         moment.locale('id'); // Set Locale ID

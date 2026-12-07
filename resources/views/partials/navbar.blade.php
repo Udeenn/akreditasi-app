@@ -14,23 +14,16 @@
             <li class="nav-item dropdown">
                 <a class="nav-link dropdown-toggle" href="#" id="sdmDropdown" role="button"
                     data-bs-toggle="dropdown">
-                    <i class="fas fa-users me-1"></i> Data SDM
+                    <x-icon name="users" class="me-1" /> Data SDM
                 </a>
                 <ul class="dropdown-menu dropdown-menu-dark">
-                    <li><a class="dropdown-item" href="{{ route('staff.index') }}"><i
-                                class="fas fa-id-card me-2"></i>Master Data Staff</a></li>
-                    <li><a class="dropdown-item" href="{{ route('ijazah.index') }}"><i
-                                class="fas fa-graduation-cap me-2"></i>Data Ijazah</a></li>
-                    <li><a class="dropdown-item" href="{{ route('transkrip.index') }}"><i
-                                class="fas fa-file-alt me-2"></i>Data Transkrip</a></li>
-                    <li><a class="dropdown-item" href="{{ route('pelatihan.index') }}"><i
-                                class="fas fa-chalkboard-teacher me-2"></i>Data Pelatihan</a></li>
-                    <li><a class="dropdown-item" href="{{ route('skp.index') }}"><i class="fas fa-tasks me-2"></i>Data
-                            SKP</a></li>
-                    <li><a class="dropdown-item" href="{{ route('sertifikasi.index') }}"><i
-                                class="fas fa-certificate me-2"></i>Data Sertifikasi</a></li>
-                    <li><a class="dropdown-item" href="{{ route('mou.index') }}"><i
-                                class="fas fa-handshake me-2"></i>Data MoU</a></li>
+                    <li><a class="dropdown-item" href="{{ route('staff.index') }}"><x-icon name="id-card" class="me-2" />Master Data Staff</a></li>
+                    <li><a class="dropdown-item" href="{{ route('ijazah.index') }}"><x-icon name="graduation-cap" class="me-2" />Data Ijazah</a></li>
+                    <li><a class="dropdown-item" href="{{ route('transkrip.index') }}"><x-icon name="file-alt" class="me-2" />Data Transkrip</a></li>
+                    <li><a class="dropdown-item" href="{{ route('pelatihan.index') }}"><x-icon name="chalkboard-teacher" class="me-2" />Data Pelatihan</a></li>
+                    <li><a class="dropdown-item" href="{{ route('skp.index') }}"><x-icon name="tasks" class="me-2" />Data SKP</a></li>
+                    <li><a class="dropdown-item" href="{{ route('sertifikasi.index') }}"><x-icon name="certificate" class="me-2" />Data Sertifikasi</a></li>
+                    <li><a class="dropdown-item" href="{{ route('mou.index') }}"><x-icon name="handshake" class="me-2" />Data MoU</a></li>
                 </ul>
             </li>
 
@@ -38,28 +31,21 @@
             <li class="nav-item dropdown">
                 <a class="nav-link dropdown-toggle" href="#" id="koleksiDropdown" role="button"
                     data-bs-toggle="dropdown">
-                    <i class="fas fa-book me-1"></i> Daftar Koleksi
+                    <x-icon name="book" class="me-1" /> Daftar Koleksi
                 </a>
                 <ul class="dropdown-menu dropdown-menu-dark">
                     <li class="dropdown-header">Statistik Koleksi</li>
-                    <li><a class="dropdown-item" href="{{ route('koleksi.prodi') }}"><i
-                                class="fas fa-chart-pie me-2"></i>Per Prodi</a></li>
+                    <li><a class="dropdown-item" href="{{ route('koleksi.prodi') }}"><x-icon name="chart-pie" class="me-2" />Per Prodi</a></li>
                     <li>
                         <hr class="dropdown-divider">
                     </li>
                     <li class="dropdown-header">Jenis Koleksi</li>
-                    <li><a class="dropdown-item" href="{{ route('koleksi.jurnal') }}"><i
-                                class="fas fa-journal-whills me-2"></i>Journal</a></li>
-                    <li><a class="dropdown-item" href="{{ route('koleksi.ebook') }}"><i
-                                class="fas fa-tablet-alt me-2"></i>E-Book</a></li>
-                    <li><a class="dropdown-item" href="{{ route('koleksi.textbook') }}"><i
-                                class="fas fa-book me-2"></i>Text Book</a></li>
-                    <li><a class="dropdown-item" href="{{ route('koleksi.prosiding') }}"><i
-                                class="fas fa-newspaper me-2"></i>Prosiding</a></li>
-                    <li><a class="dropdown-item" href="{{ route('koleksi.periodikal') }}"><i
-                                class="fas fa-calendar-week me-2"></i>Periodical</a></li>
-                    <li><a class="dropdown-item" href="{{ route('koleksi.referensi') }}"><i
-                                class="fas fa-book-open me-2"></i>References</a></li>
+                    <li><a class="dropdown-item" href="{{ route('koleksi.jurnal') }}"><x-icon name="journal-whills" class="me-2" />Journal</a></li>
+                    <li><a class="dropdown-item" href="{{ route('koleksi.ebook') }}"><x-icon name="tablet-alt" class="me-2" />E-Book</a></li>
+                    <li><a class="dropdown-item" href="{{ route('koleksi.textbook') }}"><x-icon name="book" class="me-2" />Text Book</a></li>
+                    <li><a class="dropdown-item" href="{{ route('koleksi.prosiding') }}"><x-icon name="newspaper" class="me-2" />Prosiding</a></li>
+                    <li><a class="dropdown-item" href="{{ route('koleksi.periodikal') }}"><x-icon name="calendar-week" class="me-2" />Periodical</a></li>
+                    <li><a class="dropdown-item" href="{{ route('koleksi.referensi') }}"><x-icon name="book-open" class="me-2" />References</a></li>
                 </ul>
             </li>
 
@@ -67,11 +53,10 @@
             <li class="nav-item dropdown">
                 <a class="nav-link dropdown-toggle" href="#" id="kunjunganDropdown" role="button"
                     data-bs-toggle="dropdown">
-                    <i class="fas fa-users me-1"></i> Data Kunjungan
+                    <x-icon name="users" class="me-1" /> Data Kunjungan
                 </a>
                 <ul class="dropdown-menu dropdown-menu-dark">
-                    <li><a class="dropdown-item" href="{{ route('kunjungan.prodi') }}"><i
-                                class="fas fa-table me-2"></i>Per Prodi</a></li>
+                    <li><a class="dropdown-item" href="{{ route('kunjungan.prodi') }}"><x-icon name="table" class="me-2" />Per Prodi</a></li>
                 </ul>
             </li>
         </ul>

@@ -272,8 +272,7 @@
 @endsection
 
 @push('scripts')
-    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
-    <script src="https://cdn.jsdelivr.net/npm/moment@2.29.1/moment.min.js"></script>
+    <script src="{{ asset('vendor/moment/2.29.4/moment.min.js') }}"></script>
     <script>
         // Gunakan variabel hasFilter dari PHP untuk JavaScript
         const hasFilter = @json($hasFilter);
@@ -545,54 +544,11 @@
             }
 
             function renderPagination(paginationData) {
-                const {
-                    current_page,
-                    last_page
-                } = paginationData;
-                paginationVisitorsUl.innerHTML = '';
+                const { current_page, last_page } = paginationData;
+                paginationVisitorsUl.classList.add('pagination-sm');
+                paginationVisitorsUl.innerHTML = AppPagination.renderItemsFromRange(current_page, last_page);
 
-                paginationVisitorsUl.innerHTML += `
-        <li class="page-item ${current_page === 1 ? 'disabled' : ''}">
-            <a class="page-link" href="#" data-page="${current_page - 1}">Previous</a>
-        </li>
-    `;
-
-                let startPage = Math.max(1, current_page - 2);
-                let endPage = Math.min(last_page, current_page + 2);
-
-                if (startPage > 1) {
-                    paginationVisitorsUl.innerHTML +=
-                        `<li class="page-item"><a class="page-link" href="#" data-page="1">1</a></li>`;
-                    if (startPage > 2) {
-                        paginationVisitorsUl.innerHTML +=
-                            `<li class="page-item disabled"><span class="page-link">...</span></li>`;
-                    }
-                }
-
-                for (let i = startPage; i <= endPage; i++) {
-                    paginationVisitorsUl.innerHTML += `
-            <li class="page-item ${i === current_page ? 'active' : ''}">
-                <a class="page-link" href="#" data-page="${i}">${i}</a>
-            </li>
-        `;
-                }
-
-                if (endPage < last_page) {
-                    if (endPage < last_page - 1) {
-                        paginationVisitorsUl.innerHTML +=
-                            `<li class="page-item disabled"><span class="page-link">...</span></li>`;
-                    }
-                    paginationVisitorsUl.innerHTML +=
-                        `<li class="page-item"><a class="page-link" href="#" data-page="${last_page}">${last_page}</a></li>`;
-                }
-
-                paginationVisitorsUl.innerHTML += `
-        <li class="page-item ${current_page === last_page ? 'disabled' : ''}">
-            <a class="page-link" href="#" data-page="${current_page + 1}">Next</a>
-        </li>
-    `;
-
-                paginationVisitorsUl.querySelectorAll('.page-link').forEach(link => {
+                paginationVisitorsUl.querySelectorAll('a.page-link').forEach(link => {
                     link.addEventListener('click', function(e) {
                         e.preventDefault();
                         const page = parseInt(this.getAttribute('data-page'));

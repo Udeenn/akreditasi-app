@@ -511,7 +511,10 @@ class StatistikKoleksi extends Controller
 
     public function koleksiPerprodi(Request $request)
     {
-        $listprodi = M_eprodi::all();
+        $listprodi = M_Auv::getCachedProdiList()->map(fn ($item) => (object) [
+            'kode' => $item->authorised_value,
+            'nama' => $item->lib,
+        ]);
         
         $prodi = $request->input('prodi');
         $tahunTerakhir = $request->input('tahun', 'all');

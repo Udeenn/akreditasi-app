@@ -15,50 +15,34 @@ use Symfony\Component\HttpFoundation\Response;
 class SecurityHeaders
 {
     /**
-     * CDN yang diizinkan di CSP.
-     * Sesuaikan jika menambahkan sumber baru.
+     * Semua aset CSS/JS/font dilayani lokal dari public/vendor/.
+     * Sesuaikan jika menambahkan sumber eksternal baru.
      */
     protected array $allowedScriptSources = [
         "'self'",
-        "'unsafe-inline'",      // Diperlukan karena banyak inline script di layout
-        "'unsafe-eval'",        // Diperlukan oleh beberapa library chart
-        'https://cdn.jsdelivr.net',
-        'https://cdnjs.cloudflare.com',
-        'https://code.jquery.com',
-        'https://unpkg.com',
-        'https://cdn.datatables.net',
-        'https://static.cloudflareinsights.com',
+        "'unsafe-inline'",      // Diperlukan oleh inline script pada Blade views
+        "'unsafe-eval'",        // Diperlukan oleh library chart/export
     ];
 
     protected array $allowedStyleSources = [
         "'self'",
-        "'unsafe-inline'",      // Diperlukan oleh inline <style> di layout
-        'https://cdn.jsdelivr.net',
-        'https://cdnjs.cloudflare.com',
-        'https://fonts.googleapis.com',
-        'https://cdn.datatables.net',
+        "'unsafe-inline'",      // Diperlukan oleh inline <style> dan ApexCharts/Select2
     ];
 
     protected array $allowedFontSources = [
         "'self'",
-        'https://fonts.gstatic.com',
-        'https://cdn.jsdelivr.net',
-        'https://cdnjs.cloudflare.com',
-        'data:',                // Font Awesome menggunakan data: URI
+        'data:',                // Inline SVG/font data: URI
     ];
 
     protected array $allowedImgSources = [
         "'self'",
-        'data:',                // Inline base64 images
+        'data:',                // Inline base64 images & PDF charts
         'blob:',
-        'https:',               // Izinkan semua HTTPS image (chart, avatar, dll)
+        'https://api.dicebear.com',
     ];
 
     protected array $allowedConnectSources = [
         "'self'",
-        'https://cdn.jsdelivr.net',
-        'https://cdn.datatables.net',
-        'https://cloudflareinsights.com',
     ];
 
     protected array $allowedFrameSources = [

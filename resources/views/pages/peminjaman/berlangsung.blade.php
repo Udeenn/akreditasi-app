@@ -3,10 +3,10 @@
 @section('title', 'Peminjaman Berlangsung')
 
 @push('styles')
-    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link href="{{ asset('vendor/select2/4.1.0-rc.0/css/select2.min.css') }}" rel="stylesheet" />
     <link rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" />
-    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+        href="{{ asset('vendor/select2-bootstrap-5-theme/1.3.0/select2-bootstrap-5-theme.min.css') }}" />
+    <link rel="stylesheet" href="{{ asset('vendor/datatables/1.13.7/css/dataTables.bootstrap5.min.css') }}" />
     <style>
         .modern-header {
             background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%);
@@ -91,9 +91,6 @@
             font-weight: 600;
             letter-spacing: 0.025em;
             transition: all 0.2s ease;
-        }
-        .dataTables_wrapper .dataTables_paginate .paginate_button {
-            border-radius: 6px !important;
         }
     </style>
     {{-- Shared styles loaded from unified-components.css --}}
@@ -186,12 +183,11 @@
 @endsection
 
 @push('scripts')
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
-    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/moment@2.29.4/moment.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/moment@2.29.4/locale/id.js"></script>
+    <script src="{{ asset('vendor/datatables/1.13.7/js/jquery.dataTables.min.js') }}"></script>
+    <script src="{{ asset('vendor/datatables/1.13.7/js/dataTables.bootstrap5.min.js') }}"></script>
+    <script src="{{ asset('vendor/select2/4.1.0-rc.0/js/select2.min.js') }}"></script>
+    <script src="{{ asset('vendor/moment/2.29.4/moment.min.js') }}"></script>
+    <script src="{{ asset('vendor/moment/2.29.4/locale/id.js') }}"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             // Initialize Select2
@@ -294,7 +290,7 @@
                     [3, "desc"]
                 ],
                 "language": {
-                    "url": "//cdn.datatables.net/plug-ins/1.11.5/i18n/id.json"
+                    "url": "{{ asset('vendor/datatables/1.13.7/i18n/id.json') }}"
                 },
                 "lengthMenu": [
                     [10, 25, 50, 100],

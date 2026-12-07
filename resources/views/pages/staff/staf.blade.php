@@ -96,7 +96,7 @@
                         </tbody>
                     </table>
                 </div>
-                <div class="d-flex justify-content-center mt-3">
+                <div class="mt-3">
                     {{ $staff->links() }}
                 </div>
             </div>

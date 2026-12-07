@@ -23,10 +23,15 @@ class ApiKeyMiddleware
 
         $validKey = config('app.api_key');
 
-        if (!$validKey) {
+        $insecurePlaceholders = [
+            'your_secret_api_key_here',
+            'akreditasi_secret_api_key_123',
+        ];
+
+        if (! $validKey || (app()->environment('production') && in_array((string) $validKey, $insecurePlaceholders, true))) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Server API Key is not configured.'
+                'message' => 'Server API Key is not configured securely.'
             ], 500);
         }
 

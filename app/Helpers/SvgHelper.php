@@ -142,6 +142,14 @@ class SvgHelper
         'box-arrow-up-right' => '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/>',
         'list' => '<line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/>',
         'list-ol' => '<line x1="10" x2="21" y1="6" y2="6"/><line x1="10" x2="21" y1="12" y2="12"/><line x1="10" x2="21" y1="18" y2="18"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/>',
+        'clipboard-list' => '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
+        'sliders' => '<line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="2" x2="6" y1="14" y2="14"/><line x1="10" x2="14" y1="8" y2="8"/><line x1="18" x2="22" y1="16" y2="16"/>',
+        'tags' => '<path d="m15 5 6.3 6.3a2.4 2.4 0 0 1 0 3.4L17 19"/><path d="M9.586 5.586A2 2 0 0 0 8.172 5H3a1 1 0 0 0-1 1v5.172a2 2 0 0 0 .586 1.414L8.29 18.29a2.426 2.426 0 0 0 3.42 0l3.58-3.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="6.5" cy="9.5" r=".5" fill="currentColor"/>',
+        'sitemap' => '<rect width="6" height="4" x="9" y="2" rx="1"/><rect width="6" height="4" x="2" y="18" rx="1"/><rect width="6" height="4" x="9" y="18" rx="1"/><rect width="6" height="4" x="16" y="18" rx="1"/><path d="M12 6v6"/><path d="M5 18v-4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4"/><path d="M12 12v6"/>',
+        'flame' => '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+        'handshake' => '<path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/>',
+        'github' => '<path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/>',
+        'linkedin' => '<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/>',
     ];
 
     /**
@@ -172,7 +180,16 @@ class SvgHelper
     public static function normalizeName(string $name): string
     {
         $name = strtolower(trim($name));
-        $name = preg_replace('/^(fa[srb]?|bi)-/', '', $name);
+        // Handle class lists like "fas fa-chart-pie" or "bi bi-bar-chart"
+        if (str_contains($name, ' ')) {
+            $tokens = preg_split('/\s+/', $name) ?: [];
+            $filtered = array_values(array_filter(
+                $tokens,
+                fn (string $t): bool => ! in_array($t, ['fa', 'fas', 'far', 'fab', 'fal', 'fad', 'bi'], true)
+            ));
+            $name = $filtered[0] ?? $name;
+        }
+        $name = preg_replace('/^(fa[srbld]?|bi)-/', '', $name);
 
         $aliases = [
             'bars' => 'menu',
@@ -192,6 +209,8 @@ class SvgHelper
             'bar-chart-fill' => 'bar-chart',
             'bookmarks-fill' => 'bookmark',
             'book-fill' => 'book',
+            'book-reader' => 'book-open',
+            'journal-whills' => 'book',
             'collection-fill' => 'collection',
             'people-fill' => 'users',
             'gift-fill' => 'gift',
@@ -206,6 +225,12 @@ class SvgHelper
             'info-circle' => 'circle-info',
             'tablet' => 'tablet-alt',
             'building' => 'university',
+            'sliders-h' => 'sliders',
+            'fire' => 'flame',
+            'scroll' => 'file-alt',
+            'file-contract' => 'file-alt',
+            'chalkboard-teacher' => 'graduation-cap',
+            'tasks' => 'clipboard-list',
         ];
 
         return $aliases[$name] ?? $name;

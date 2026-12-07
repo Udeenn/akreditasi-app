@@ -729,11 +729,11 @@ class VisitHistory extends Controller
         $validCardnumber = $fullBorrowerDetails->cardnumber;
 
         $queryHistory = DB::connection('mysql')->table('visitorhistory')
-            ->select(DB::raw("EXTRACT(YEAR_MONTH FROM visittime) as tahun_bulan"), DB::raw("COUNT(*) as total"))
+            ->select(DB::raw('DATE_FORMAT(visittime, "%Y%m") as tahun_bulan'), DB::raw("COUNT(*) as total"))
             ->where('cardnumber', $validCardnumber);
 
         $queryCorner = DB::connection('mysql')->table('visitorcorner')
-            ->select(DB::raw("EXTRACT(YEAR_MONTH FROM visittime) as tahun_bulan"), DB::raw("COUNT(*) as total"))
+            ->select(DB::raw('DATE_FORMAT(visittime, "%Y%m") as tahun_bulan'), DB::raw("COUNT(*) as total"))
             ->where('cardnumber', $validCardnumber);
 
         if ($tahun) {
@@ -924,30 +924,14 @@ class VisitHistory extends Controller
 
         $dompdf = new Dompdf($options);
 
-        $barcodeBase64 = null;
-        $librarianBarcodeBase64 = null;
+        $barcodeBase64 = ! empty($fullBorrowerDetails->cardnumber)
+            ? \App\Helpers\BarcodeHelper::code128DataUri((string) $fullBorrowerDetails->cardnumber)
+            : null;
+
         $currentUser = auth()->check() ? auth()->user() : null;
-
-        try {
-            // Generate barcode image via bwipjs public API
-            if (!empty($fullBorrowerDetails->cardnumber)) {
-                $barcodeUrl = 'https://bwipjs-api.metafloor.com/?bcid=code128&text=' . urlencode($fullBorrowerDetails->cardnumber);
-                $barcodeData = @file_get_contents($barcodeUrl);
-                if ($barcodeData) {
-                    $barcodeBase64 = 'data:image/png;base64,' . base64_encode($barcodeData);
-                }
-            }
-
-            if ($currentUser && !empty($currentUser->username)) {
-                $librarianBarcodeUrl = 'https://bwipjs-api.metafloor.com/?bcid=code128&text=' . urlencode($currentUser->username);
-                $librarianBarcodeData = @file_get_contents($librarianBarcodeUrl);
-                if ($librarianBarcodeData) {
-                    $librarianBarcodeBase64 = 'data:image/png;base64,' . base64_encode($librarianBarcodeData);
-                }
-            }
-        } catch (\Exception $e) {
-            // Silently fallback if API fails
-        }
+        $librarianBarcodeBase64 = ($currentUser && ! empty($currentUser->username))
+            ? \App\Helpers\BarcodeHelper::code128DataUri((string) $currentUser->username)
+            : null;
 
         $location = 'Surakarta';
         $printedDate = \Carbon\Carbon::now()->locale('id')->isoFormat('D MMMM YYYY');
@@ -1168,19 +1152,10 @@ class VisitHistory extends Controller
             $logoBase64 = 'data:image/png;base64,' . base64_encode($logoData);
         }
 
-        $librarianBarcodeBase64 = null;
         $currentUser = auth()->check() ? auth()->user() : null;
-        if ($currentUser && !empty($currentUser->username)) {
-            try {
-                $librarianBarcodeUrl = 'https://bwipjs-api.metafloor.com/?bcid=code128&text=' . urlencode($currentUser->username);
-                $librarianBarcodeData = @file_get_contents($librarianBarcodeUrl);
-                if ($librarianBarcodeData) {
-                    $librarianBarcodeBase64 = 'data:image/png;base64,' . base64_encode($librarianBarcodeData);
-                }
-            } catch (\Exception $e) {
-                // Silently fallback if API fails
-            }
-        }
+        $librarianBarcodeBase64 = ($currentUser && ! empty($currentUser->username))
+            ? \App\Helpers\BarcodeHelper::code128DataUri((string) $currentUser->username)
+            : null;
 
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pages.kunjungan.pdf.kunjungan-keseluruhan', compact(
             'dataToExport', 'filterType', 'periodeText', 'displayLokasi',

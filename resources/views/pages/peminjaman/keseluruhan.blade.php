@@ -3,9 +3,9 @@
 @section('title', 'Statistik Peminjaman Keseluruhan')
 
 @push('styles')
-    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link href="{{ asset('vendor/select2/4.1.0-rc.0/css/select2.min.css') }}" rel="stylesheet" />
     <link rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" />
+        href="{{ asset('vendor/select2-bootstrap-5-theme/1.3.0/select2-bootstrap-5-theme.min.css') }}" />
     {{-- Shared styles loaded from unified-components.css --}}
 @endpush
 
@@ -258,9 +258,7 @@
                             </div>
                         </div>
                         <div class="card-footer px-4 border-0 py-3 bg-transparent">
-                            <div class="d-flex justify-content-end">
-                                {{ $statistics->appends(request()->except('page'))->links() }}
-                            </div>
+                            {{ $statistics->appends(request()->except('page'))->links() }}
                         </div>
                     </div>
                 </div>
@@ -343,10 +341,9 @@
         </div>
     </div>
 
-    {{-- SCRIPT ASLI (TIDAK DIUBAH) --}}
-    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
-    <script src="https://cdn.jsdelivr.net/npm/moment@2.29.1/moment.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/moment@2.29.1/locale/id.js"></script>
+    {{-- SCRIPT ASLI (ApexCharts dimuat di layout utama) --}}
+    <script src="{{ asset('vendor/moment/2.29.4/moment.min.js') }}"></script>
+    <script src="{{ asset('vendor/moment/2.29.4/locale/id.js') }}"></script>
     <script>
         document.addEventListener("DOMContentLoaded", function() {
             const filterTypeSelect = document.getElementById('filter_type');
@@ -478,10 +475,10 @@
             });
 
             modalPaginationContainer.addEventListener('click', function(event) {
-                if (event.target.tagName === 'A' && event.target.classList.contains('page-link')) {
+                const anchor = event.target.closest('a.page-link');
+                if (anchor) {
                     event.preventDefault();
-                    const url = event.target.href;
-                    if (url) fetchDetailData(url);
+                    if (anchor.href) fetchDetailData(anchor.href);
                 }
             });
 
@@ -528,26 +525,7 @@
                         </tr>`;
                     });
                     detailTbody.innerHTML = allRowsHtml;
-
-                    let paginationHtml = '<nav><ul class="pagination pagination-sm justify-content-center mb-0">';
-                    if (result.links) {
-                        result.links.forEach(link => {
-                            if (link.url || link.label === '...') {
-                                if (link.url && link.label.indexOf('...') === -1) {
-                                    let label = link.label;
-                                    if (label.includes('Previous') || label.includes('&laquo;')) label =
-                                        'Previous';
-                                    else if (label.includes('Next') || label.includes('&raquo;')) label =
-                                        'Next';
-                                    let activeClass = link.active ? 'active' : '';
-                                    paginationHtml +=
-                                        `<li class="page-item ${activeClass}"><a class="page-link" href="${link.url}">${label}</a></li>`;
-                                }
-                            }
-                        });
-                    }
-                    paginationHtml += '</ul></nav>';
-                    modalPaginationContainer.innerHTML = paginationHtml;
+                    modalPaginationContainer.innerHTML = AppPagination.renderLaravelLinks(result.links);
                 }
             }
 

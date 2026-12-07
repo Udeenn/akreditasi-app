@@ -51,8 +51,6 @@
     </table>
 </div>
 
-<div class="d-flex justify-content-center justify-content-md-end align-items-center mt-3">
-    <div>
-        {{ $details->links() }}
-    </div>
+<div class="mt-3">
+    {{ $details->links() }}
 </div>

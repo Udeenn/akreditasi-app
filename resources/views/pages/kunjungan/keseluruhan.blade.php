@@ -3,7 +3,7 @@
 @section('title', 'Statistik Kunjungan Perpustakaan')
 
 @push('styles')
-    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="{{ asset('vendor/datatables/1.13.7/css/dataTables.bootstrap5.min.css') }}">
     {{-- Shared styles loaded from unified-components.css --}}
 @endpush
 
@@ -282,8 +282,9 @@
                                             @empty
                                                 <tr>
                                                     <td colspan="4" class="text-center py-5">
-                                                        <img src="https://cdn-icons-png.flaticon.com/512/7486/7486744.png"
-                                                            width="80" class="mb-3 opacity-50" alt="No Data">
+                                                        <div class="mb-3 opacity-50">
+                                                            <x-icon name="info-circle" size="56" />
+                                                        </div>
                                                         <p class="text-muted mb-0">Tidak ada data kunjungan yang cocok.</p>
                                                     </td>
                                                 </tr>
@@ -345,14 +346,12 @@
 @endsection
 
 @push('scripts')
-    <!-- jQuery & DataTables JS -->
-    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
-    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
-    <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+    <!-- DataTables JS (jQuery & ApexCharts dimuat di layout utama) -->
+    <script src="{{ asset('vendor/datatables/1.13.7/js/jquery.dataTables.min.js') }}"></script>
+    <script src="{{ asset('vendor/datatables/1.13.7/js/dataTables.bootstrap5.min.js') }}"></script>
     
-    <!-- Moment.js & ApexCharts -->
-    <script src="https://cdn.jsdelivr.net/npm/moment@2.29.1/moment.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <!-- Moment.js -->
+    <script src="{{ asset('vendor/moment/2.29.4/moment.min.js') }}"></script>
 
     <script>
         $(document).ready(function() {
@@ -360,7 +359,7 @@
             if ($('#myTable').length) {
                 var table = $('#myTable').DataTable({
                     "language": {
-                        "url": "//cdn.datatables.net/plug-ins/1.13.7/i18n/id.json",
+                        "url": "{{ asset('vendor/datatables/1.13.7/i18n/id.json') }}",
                         "thousands": ".",
                         "decimal": ","
                     },

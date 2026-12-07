@@ -14,17 +14,17 @@
                 <div class="col-md-6 col-lg-3 d-flex">
                     <div class="card h-100 shadow-sm border-0 developer-card p-2">
                         <div class="card-body text-center d-flex flex-column align-items-center p-2">
-                            <i class="fas fa-user-circle fa-4x text-info mb-2"></i>
+                            <x-icon name="user-circle" size="56" class="text-info mb-2" />
                             <h6 class="fw-bold mb-0">Muhammad Asharul Maali, S.Kom</h6>
                             <p class="text-muted small mb-1">Lead Developer</p>
                             <div>
                                 <a href="#" class="btn btn-outline-primary btn-sm me-1" target="_blank"
                                     data-bs-toggle="tooltip" title="GitHub">
-                                    <i class="fab fa-github"></i>
+                                    <x-icon name="github" size="16" />
                                 </a>
                                 <a href="#" class="btn btn-outline-primary btn-sm" target="_blank"
                                     data-bs-toggle="tooltip" title="LinkedIn">
-                                    <i class="fab fa-linkedin"></i>
+                                    <x-icon name="linkedin" size="16" />
                                 </a>
                             </div>
                         </div>
@@ -34,17 +34,17 @@
                 <div class="col-md-6 col-lg-3 d-flex">
                     <div class="card h-100 shadow-sm border-0 developer-card p-2">
                         <div class="card-body text-center d-flex flex-column align-items-center p-2">
-                            <i class="fas fa-user-circle fa-4x text-success mb-2"></i>
+                            <x-icon name="user-circle" size="56" class="text-success mb-2" />
                             <h6 class="fw-bold mb-0">Ammar Miftahudin Anshori</h6>
                             <p class="text-muted small mb-1">Web Developer / UI/UX</p>
                             <div>
                                 <a href="#" class="btn btn-outline-primary btn-sm me-1" target="_blank"
                                     data-bs-toggle="tooltip" title="GitHub">
-                                    <i class="fab fa-github"></i>
+                                    <x-icon name="github" size="16" />
                                 </a>
                                 <a href="#" class="btn btn-outline-primary btn-sm" target="_blank"
                                     data-bs-toggle="tooltip" title="LinkedIn">
-                                    <i class="fab fa-linkedin"></i>
+                                    <x-icon name="linkedin" size="16" />
                                 </a>
                             </div>
                         </div>
@@ -54,17 +54,17 @@
                 <div class="col-md-6 col-lg-3 d-flex">
                     <div class="card h-100 shadow-sm border-0 developer-card p-2">
                         <div class="card-body text-center d-flex flex-column align-items-center p-2">
-                            <i class="fas fa-user-circle fa-4x text-warning mb-2"></i>
+                            <x-icon name="user-circle" size="56" class="text-warning mb-2" />
                             <h6 class="fw-bold mb-0">Khoiruddin Nur Wahid, S.Pd</h6>
                             <p class="text-muted small mb-1">Database Administrator / Support</p>
                             <div>
                                 <a href="#" class="btn btn-outline-primary btn-sm me-1" target="_blank"
                                     data-bs-toggle="tooltip" title="GitHub">
-                                    <i class="fab fa-github"></i>
+                                    <x-icon name="github" size="16" />
                                 </a>
                                 <a href="#" class="btn btn-outline-primary btn-sm" target="_blank"
                                     data-bs-toggle="tooltip" title="LinkedIn">
-                                    <i class="fab fa-linkedin"></i>
+                                    <x-icon name="linkedin" size="16" />
                                 </a>
                             </div>
                         </div>
