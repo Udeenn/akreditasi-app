@@ -186,7 +186,7 @@
     <script>
         document.getElementById('errThemeToggle')?.addEventListener('click', function () {
             const isDark = document.body.classList.toggle('dark-mode');
-            document.cookie = 'theme=' + (isDark ? 'dark' : 'light') + '; path=/; max-age=31536000; SameSite=Lax';
+            document.cookie = 'theme=' + (isDark ? 'dark' : 'light') + '; path=/; max-age=31536000; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
         });
     </script>
 </body>
