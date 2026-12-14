@@ -9,6 +9,7 @@ function makeTestUser(string $role = 'member'): User
 {
     $user = new User([
         'cas_username' => $role === 'librarian' ? 'pustakawan_test' : 'mahasiswa_test',
+        'koha_patron_id' => $role === 'librarian' ? 102 : 101,
         'name' => $role === 'librarian' ? 'Pustakawan Test' : 'Mahasiswa Test',
         'email' => $role . '@ums.ac.id',
         'role' => $role,

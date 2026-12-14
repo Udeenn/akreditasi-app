@@ -30,6 +30,24 @@ class SessionTimeout
             return $next($request);
         }
 
+        // Putus sesi / remember-cookie milik akun non-Koha yang sempat dibuat sebelum validasi ketat
+        $authUser = Auth::user();
+        $isLocalDevUser = app()->environment('local') && str_starts_with((string) ($authUser->cardnumber ?? ''), 'DEV-');
+        if (empty($authUser->koha_patron_id) && !$isLocalDevUser) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'message' => 'Akun Anda tidak ditemukan di sistem perpustakaan Koha. Hubungi pustakawan.',
+                ], 403);
+            }
+
+            return redirect()->route('home')
+                ->with('error', 'Akun Anda tidak ditemukan di sistem perpustakaan Koha. Hubungi pustakawan.');
+        }
+
         $lastActivity = $request->session()->get('last_activity_time');
 
         if ($lastActivity !== null) {

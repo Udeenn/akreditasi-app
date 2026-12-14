@@ -33,6 +33,25 @@ class KohaSchemaSeeder
             $mysqlSchema->dropIfExists($tbl);
         }
 
+        if (! $mysqlSchema->hasTable('users')) {
+            $mysqlSchema->create('users', function (Blueprint $table) {
+                $table->id();
+                $table->string('cas_username')->nullable()->unique();
+                $table->integer('koha_patron_id')->nullable();
+                $table->string('name');
+                $table->string('email')->nullable();
+                $table->string('categorycode')->nullable();
+                $table->enum('role', ['librarian', 'patron'])->default('patron');
+                $table->string('cardnumber')->nullable();
+                $table->timestamp('email_verified_at')->nullable();
+                $table->string('password');
+                $table->rememberToken();
+                $table->timestamps();
+            });
+        } else {
+            DB::connection('mysql')->table('users')->delete();
+        }
+
         if (! $mysqlSchema->hasTable('activity_logs')) {
             $mysqlSchema->create('activity_logs', function (Blueprint $table) {
                 $table->id();
@@ -48,6 +67,8 @@ class KohaSchemaSeeder
                 $table->smallInteger('status_code')->nullable();
                 $table->timestamps();
             });
+        } else {
+            DB::connection('mysql')->table('activity_logs')->delete();
         }
 
         $mysqlSchema->create('local_eprodi', function (Blueprint $table) {
@@ -307,6 +328,7 @@ class KohaSchemaSeeder
     {
         $user = new User([
             'cas_username' => $role === 'librarian' ? 'admin_librarian' : 'student_member',
+            'koha_patron_id' => $role === 'librarian' ? 102 : 101,
             'name' => $role === 'librarian' ? 'Pustakawan Admin' : 'Mahasiswa Biasa',
             'email' => $role . '@ums.ac.id',
             'role' => $role,

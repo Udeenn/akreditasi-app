@@ -9,9 +9,11 @@ use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
 {
+    private static ?\PDO $sharedMemoryPdo = null;
+
     /**
-     * In testing (sqlite :memory:), share one SQLite PDO across default, mysql, and mysql2
-     * connections and register MySQL-compatible scalar functions so Koha/Satellite queries run locally.
+     * In testing (sqlite), point default, mysql, and mysql2 to a single shared in-memory SQLite PDO
+     * and register MySQL-compatible scalar functions so Koha/Satellite queries run cleanly without file locks.
      */
     public function createApplication(): Application
     {
@@ -19,18 +21,28 @@ abstract class TestCase extends BaseTestCase
 
         if ($app['config']->get('database.default') === 'sqlite') {
             $sqliteConfig = $app['config']->get('database.connections.sqlite');
-            $app['config']->set('database.connections.mysql', $sqliteConfig);
-            $app['config']->set('database.connections.mysql2', $sqliteConfig);
+            $sqliteConfig['database'] = ':memory:';
 
-            $sharedPdo = null;
-            $app->make('db')->extend('sqlite', function (array $config) use (&$sharedPdo) {
-                if ($sharedPdo === null) {
-                    $sharedPdo = (new SQLiteConnector())->connect($config);
-                    self::registerMysqlCompatFunctions($sharedPdo);
+            $app['config']->set('database.connections.sqlite', $sqliteConfig);
+            $app['config']->set('database.connections.mysql', array_merge($sqliteConfig, ['name' => 'mysql']));
+            $app['config']->set('database.connections.mysql2', array_merge($sqliteConfig, ['name' => 'mysql2']));
+
+            $db = $app->make('db');
+            $db->extend('sqlite', function (array $config, string $name) {
+                if (self::$sharedMemoryPdo === null) {
+                    $pdo = (new SQLiteConnector())->connect(['driver' => 'sqlite', 'database' => ':memory:']);
+                    self::registerMysqlCompatFunctions($pdo);
+                    self::$sharedMemoryPdo = $pdo;
                 }
 
-                return new SQLiteConnection($sharedPdo, $config['database'], $config['prefix'] ?? '', $config);
+                $config['name'] = $name;
+
+                return new SQLiteConnection(self::$sharedMemoryPdo, ':memory:', $config['prefix'] ?? '', $config);
             });
+
+            $db->purge('sqlite');
+            $db->purge('mysql');
+            $db->purge('mysql2');
         }
 
         return $app;

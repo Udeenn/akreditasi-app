@@ -90,23 +90,27 @@ class KohaService
     public function getPatronByUsername(string $username): ?array
     {
         $cacheKey = "koha_patron_{$username}";
-        
-        // Cache patron data for 60 minutes
-        return Cache::remember($cacheKey, 3600, function () use ($username) {
-            try {
-                // Prioritas utama: cari berdasarkan cardnumber via API
-                $response = $this->client()->get('/patrons', [
-                    'cardnumber' => $username,
-                ]);
+        $cached = Cache::get($cacheKey);
+        if (is_array($cached) && !empty($cached)) {
+            return $cached;
+        }
 
-                if ($response->successful()) {
-                    $patrons = $response->json();
-                    if (!empty($patrons)) {
-                        return $patrons[0];
-                    }
+        $patron = null;
+        try {
+            // Prioritas utama: cari berdasarkan cardnumber via API
+            $response = $this->client()->get('/patrons', [
+                'cardnumber' => $username,
+            ]);
+
+            if ($response->successful()) {
+                $patrons = $response->json();
+                if (!empty($patrons)) {
+                    $patron = $patrons[0];
                 }
+            }
 
-                // Fallback: coba cari berdasarkan userid via API
+            // Fallback: coba cari berdasarkan userid via API
+            if ($patron === null) {
                 $response2 = $this->client()->get('/patrons', [
                     'userid' => $username,
                 ]);
@@ -114,30 +118,38 @@ class KohaService
                 if ($response2->successful()) {
                     $patrons = $response2->json();
                     if (!empty($patrons)) {
-                        return $patrons[0];
+                        $patron = $patrons[0];
                     }
                 }
+            }
 
-                // Fallback terakhir: Ambil langsung dari Database (mysql2) karena API Koha gagal/401
+            // Fallback terakhir: Ambil langsung dari Database (mysql2) jika API Koha gagal/kosong
+            if ($patron === null) {
                 $patronDb = \Illuminate\Support\Facades\DB::connection('mysql2')->table('borrowers')
                     ->where('cardnumber', $username)
                     ->orWhere('userid', $username)
                     ->first();
-                    
+
                 if ($patronDb) {
                     Log::info('Koha: getPatronByUsername fetched from DB fallback', ['username' => $username]);
-                    return (array) $patronDb;
+                    $patron = (array) $patronDb;
+                } else {
+                    Log::warning('Koha: getPatronByUsername failed (not found by userid or cardnumber, and not via DB)', [
+                        'username' => $username,
+                    ]);
                 }
-
-                Log::warning('Koha: getPatronByUsername failed (not found by userid or cardnumber, and not via DB)', [
-                    'username' => $username,
-                ]);
-            } catch (\Exception $e) {
-                Log::error('Koha: getPatronByUsername exception', ['error' => $e->getMessage()]);
             }
+        } catch (\Exception $e) {
+            Log::error('Koha: getPatronByUsername exception', ['error' => $e->getMessage()]);
+        }
 
-            return null;
-        });
+        if ($patron !== null) {
+            $patron['patron_id'] = $patron['patron_id'] ?? $patron['borrowernumber'] ?? null;
+            $patron['category_id'] = $patron['category_id'] ?? $patron['categorycode'] ?? null;
+            Cache::put($cacheKey, $patron, 3600);
+        }
+
+        return $patron;
     }
 
     /**
@@ -336,192 +348,10 @@ class KohaService
     }
 
     /**
-     * Place a hold (reserve a book)
-     */
-    public function placeHold(int $patronId, int $biblioId, string $pickupLibraryId): ?array
-    {
-        try {
-            $response = $this->client()->post('/holds', [
-                'patron_id'         => $patronId,
-                'biblio_id'         => $biblioId,
-                'pickup_library_id' => $pickupLibraryId,
-                'notes'             => '[Trolly] User melakukan Checkout Pesanan dari Aplikasi',
-            ]);
-
-            if ($response->successful()) {
-                return $response->json();
-            }
-
-            Log::warning('Koha: placeHold failed', ['status' => $response->status(), 'body' => $response->body()]);
-        } catch (\Exception $e) {
-            Log::error('Koha: placeHold exception', ['error' => $e->getMessage()]);
-        }
-
-        return null;
-    }
-
-    /**
-     * Cancel a hold
-     */
-    public function cancelHold(int $holdId): bool
-    {
-        try {
-            $response = $this->client()->delete("/holds/{$holdId}");
-            return $response->successful();
-        } catch (\Exception $e) {
-            Log::error('Koha: cancelHold exception', ['error' => $e->getMessage()]);
-            return false;
-        }
-    }
-
-    /**
-     * Create a checkout (official borrow).
-     */
-    public function createCheckout(int $patronId, int $itemId): ?array
-    {
-        try {
-            $payload = [
-                'patron_id' => $patronId,
-                'item_id'   => $itemId,
-                'note'      => '[Trolly] Dipinjam via aplikasi Trolly Koha',
-            ];
-
-            $response = $this->client()->post('/checkouts', $payload);
-
-            if ($response->successful()) {
-                Log::info('Koha: createCheckout success', ['patron_id' => $patronId, 'item_id' => $itemId]);
-                return $response->json();
-            }
-
-            // 412 = Confirmation needed (e.g. RESERVED, ISSUED_TO_ANOTHER, etc.)
-            if ($response->status() === 412) {
-                Log::info('Koha: createCheckout got 412, fetching confirmation token', [
-                    'patron_id' => $patronId, 'item_id' => $itemId, 'body' => $response->body()
-                ]);
-
-                $availResponse = $this->client()->get('/checkouts/availability', [
-                    'patron_id' => $patronId,
-                    'item_id'   => $itemId,
-                ]);
-
-                if (!$availResponse->successful()) {
-                    Log::warning('Koha: checkouts/availability failed', [
-                        'status' => $availResponse->status(), 'body' => $availResponse->body()
-                    ]);
-                    return null;
-                }
-
-                $availData = $availResponse->json();
-
-                if (!empty($availData['blockers'])) {
-                    Log::warning('Koha: createCheckout blocked', [
-                        'patron_id' => $patronId, 'item_id' => $itemId,
-                        'blockers' => $availData['blockers']
-                    ]);
-                    return null;
-                }
-
-                $token = $availData['confirmation_token'] ?? null;
-
-                if (!$token) {
-                    Log::warning('Koha: No confirmation_token in availability response', [
-                        'patron_id' => $patronId, 'item_id' => $itemId
-                    ]);
-                    return null;
-                }
-
-                $retryResponse = $this->client()
-                    ->post('/checkouts?confirmation=' . urlencode($token), $payload);
-
-                if ($retryResponse->successful()) {
-                    Log::info('Koha: createCheckout success (with confirmation)', [
-                        'patron_id' => $patronId, 'item_id' => $itemId,
-                        'confirms' => array_keys($availData['confirms'] ?? [])
-                    ]);
-                    return $retryResponse->json();
-                }
-
-                Log::warning('Koha: createCheckout failed even with confirmation', [
-                    'status' => $retryResponse->status(), 'body' => $retryResponse->body()
-                ]);
-                return null;
-            }
-
-            Log::warning('Koha: createCheckout failed', ['status' => $response->status(), 'body' => $response->body()]);
-        } catch (\Exception $e) {
-            Log::error('Koha: createCheckout exception', ['error' => $e->getMessage()]);
-        }
-
-        return null;
-    }
-
-    /**
      * Check if the service is configured and reachable
      */
     public function isConfigured(): bool
     {
         return !empty($this->clientId) && !empty($this->clientSecret);
-    }
-
-    /**
-     * Update patron data in Koha
-     */
-    public function updatePatron(int $patronId, array $data): bool
-    {
-        try {
-            $response = $this->client()->put("/patrons/{$patronId}", $data);
-
-            if ($response->successful()) {
-                Log::info("Koha: Successfully updated patron {$patronId}");
-                
-                // Clear the patron cache so next fetch gets updated data immediately
-                if (auth()->check()) {
-                    Cache::forget("koha_patron_" . auth()->user()->cas_username);
-                }
-                
-                return true;
-            }
-
-            Log::warning("Koha: Failed to update patron {$patronId}", [
-                'status' => $response->status(),
-                'body' => $response->body()
-            ]);
-        } catch (\Exception $e) {
-            Log::error('Koha: updatePatron exception', ['error' => $e->getMessage()]);
-        }
-        return false;
-    }
-
-    /**
-     * Create a manual invoice / fine for a patron (e.g., for shipping cost)
-     */
-    public function createInvoice(int $patronId, float $amount, string $description): ?array
-    {
-        if ($amount <= 0) {
-            return null;
-        }
-
-        try {
-            $response = $this->client()->post("/patrons/{$patronId}/account/debits", [
-                'amount' => (string) $amount,
-                'description' => $description,
-                'type' => 'MANUAL',
-            ]);
-
-            if ($response->successful()) {
-                Log::info("Koha: Successfully created invoice for patron {$patronId}", ['amount' => $amount]);
-                return $response->json();
-            }
-
-            Log::error('Koha: createInvoice failed', [
-                'patron_id' => $patronId,
-                'status' => $response->status(),
-                'body' => $response->body()
-            ]);
-        } catch (\Exception $e) {
-            Log::error('Koha: createInvoice exception', ['error' => $e->getMessage()]);
-        }
-
-        return null;
     }
 }

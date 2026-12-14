@@ -38,6 +38,7 @@ function actingMember(): User
 {
     $user = new User([
         'cas_username' => 'tester_ums',
+        'koha_patron_id' => 101,
         'name' => 'Tester UMS',
         'email' => 'tester@ums.ac.id',
         'role' => 'member',

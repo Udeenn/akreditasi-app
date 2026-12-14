@@ -225,6 +225,7 @@ class CasController extends Controller
         $role = (strtoupper($categorycode) === 'LIBRARIAN') ? 'librarian' : 'patron';
 
         $user = User::where('cas_username', $username)->first();
+        $patronId = $patron['patron_id'] ?? $patron['borrowernumber'] ?? null;
 
         // Data prioritas: Koha -> SSO -> Default
         $kohaName = trim(($patron['firstname'] ?? '') . ' ' . ($patron['surname'] ?? ''));
@@ -232,16 +233,22 @@ class CasController extends Controller
         $finalEmail = (!empty($patron['email']) ? $patron['email'] : ($ssoEmail ?: null));
 
         if ($user) {
-            // Jangan downgrade role/categorycode jika Koha sedang gagal diambil ($patron === null)
+            // Tolak user lama yang pernah dibuat tanpa verifikasi patron Koha (koha_patron_id NULL)
+            if ($patron === null && empty($user->koha_patron_id)) {
+                Log::warning("CAS login denied for unverified non-Koha user: {$username}");
+                return null;
+            }
+
+            // Jangan downgrade role/categorycode/nama jika akun memang sudah terhubung koha_patron_id (mis. akun dinas)
             $updateData = [
-                'name'  => $finalName,
+                'name'  => ($patron !== null || !empty($ssoName)) ? $finalName : ($user->name ?: $finalName),
                 'email' => $finalEmail ?? $user->email,
             ];
 
             if ($patron !== null) {
                 $updateData['role'] = $role;
                 $updateData['categorycode'] = $categorycode;
-                $updateData['koha_patron_id'] = $patron['patron_id'] ?? $user->koha_patron_id;
+                $updateData['koha_patron_id'] = $patronId ?? $user->koha_patron_id;
                 $updateData['cardnumber'] = $patron['cardnumber'] ?? $user->cardnumber;
             }
 
@@ -256,11 +263,11 @@ class CasController extends Controller
             return $user;
         }
 
-        // New user — create from SSO and Koha data exactly as requested
+        // Hanya izinkan pembuatan user baru jika terdaftar di Koha
         if ($patron) {
             return User::create([
                 'cas_username'   => $username,
-                'koha_patron_id' => $patron['patron_id'] ?? null,
+                'koha_patron_id' => $patronId,
                 'name'           => $finalName,
                 'email'          => $finalEmail,
                 'categorycode'   => $categorycode,
@@ -270,15 +277,7 @@ class CasController extends Controller
             ]);
         }
 
-        // Jika tidak ketemu di Koha tapi berhasil SSO
-        Log::warning("CAS user {$username} not found in Koha, creating basic user");
-        return User::create([
-            'cas_username' => $username,
-            'name'         => $finalName,
-            'email'        => $finalEmail,
-            'role'         => 'patron',
-            'categorycode' => 'S',
-            'password'     => bcrypt(str()->random(32)),
-        ]);
+        Log::warning("CAS user {$username} not found in Koha, login denied");
+        return null;
     }
 }
