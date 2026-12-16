@@ -64,7 +64,7 @@ class RewardController extends Controller
                 LIMIT {$scanLimit}
                 ";
 
-                $rawVisits = DB::connection('mysql')->select($sqlVisitor, [$start, $end, $start, $end]);
+                $rawVisits = DB::connection('satellite')->select($sqlVisitor, [$start, $end, $start, $end]);
 
                 $cardNumbers = collect($rawVisits)->pluck('cardnumber')->map(fn($c) => trim(strtolower($c)))->unique()->values();
 
@@ -212,7 +212,7 @@ class RewardController extends Controller
             LIMIT 2000
         ";
 
-        $rawVisits = DB::connection('mysql')->select($sqlVisitor, [$start, $end, $start, $end]);
+        $rawVisits = DB::connection('satellite')->select($sqlVisitor, [$start, $end, $start, $end]);
 
         if (!empty($rawVisits)) {
             $cardNumbers = collect($rawVisits)->pluck('cardnumber')->map(fn($c) => trim(strtolower($c)))->unique()->values();

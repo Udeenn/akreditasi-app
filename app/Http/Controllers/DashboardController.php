@@ -96,12 +96,12 @@ class DashboardController extends Controller
             $end = Carbon::createFromDate($currentYear, 12, 31)->endOfDay();
 
             // Query visitorhistory + visitorcorner
-            $qHistory = DB::connection('mysql')->table('visitorhistory')
+            $qHistory = DB::connection('satellite')->table('visitorhistory')
                 ->select('cardnumber', DB::raw('COUNT(*) as cnt'))
                 ->whereBetween('visittime', [$start, $end])
                 ->groupBy('cardnumber');
 
-            $qCorner = DB::connection('mysql')->table('visitorcorner')
+            $qCorner = DB::connection('satellite')->table('visitorcorner')
                 ->select('cardnumber', DB::raw('COUNT(*) as cnt'))
                 ->whereBetween('visittime', [$start, $end])
                 ->groupBy('cardnumber');

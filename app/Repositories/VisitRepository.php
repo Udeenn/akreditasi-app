@@ -13,7 +13,7 @@ class VisitRepository
     {
         return Cache::remember('schema_visitorcorner_has_notes', 3600, function () {
             try {
-                return Schema::connection('mysql')->hasColumn('visitorcorner', 'notes');
+                return Schema::connection('satellite')->hasColumn('visitorcorner', 'notes');
             } catch (\Throwable $e) {
                 return false;
             }
@@ -25,12 +25,12 @@ class VisitRepository
      */
     public function getVisitDataUnionByDateRange(Carbon $start, Carbon $end, string $sqlDateFormat, ?string $selectedLokasi = null): \Illuminate\Support\Collection
     {
-        $qHistory = DB::connection('mysql')->table('visitorhistory')
+        $qHistory = DB::connection('satellite')->table('visitorhistory')
             ->select(DB::raw("DATE_FORMAT(visittime, '$sqlDateFormat') as periode"), 'cardnumber', DB::raw('COUNT(*) as cnt'))
             ->whereBetween('visittime', [$start, $end])
             ->groupBy('periode', 'cardnumber');
 
-        $qCorner = DB::connection('mysql')->table('visitorcorner')
+        $qCorner = DB::connection('satellite')->table('visitorcorner')
             ->select(DB::raw("DATE_FORMAT(visittime, '$sqlDateFormat') as periode"), 'cardnumber', DB::raw('COUNT(*) as cnt'))
             ->whereBetween('visittime', [$start, $end])
             ->groupBy('periode', 'cardnumber');
@@ -45,12 +45,12 @@ class VisitRepository
      */
     public function getVisitTotalsByDateRange(Carbon $start, Carbon $end, string $sqlDateFormat, ?string $selectedLokasi = null): \Illuminate\Support\Collection
     {
-        $qHistory = DB::connection('mysql')->table('visitorhistory')
+        $qHistory = DB::connection('satellite')->table('visitorhistory')
             ->select(DB::raw("DATE_FORMAT(visittime, '$sqlDateFormat') as periode"), DB::raw('COUNT(*) as cnt'))
             ->whereBetween('visittime', [$start, $end])
             ->groupBy('periode');
 
-        $qCorner = DB::connection('mysql')->table('visitorcorner')
+        $qCorner = DB::connection('satellite')->table('visitorcorner')
             ->select(DB::raw("DATE_FORMAT(visittime, '$sqlDateFormat') as periode"), DB::raw('COUNT(*) as cnt'))
             ->whereBetween('visittime', [$start, $end])
             ->groupBy('periode');
@@ -66,11 +66,11 @@ class VisitRepository
      */
     public function getRawVisitsQuery(Carbon $start, Carbon $end, ?string $selectedLokasi = null): \Illuminate\Database\Query\Builder
     {
-        $qHistory = DB::connection('mysql')->table('visitorhistory')
+        $qHistory = DB::connection('satellite')->table('visitorhistory')
             ->select('visittime', 'cardnumber', 'id')
             ->whereBetween('visittime', [$start, $end]);
 
-        $qCorner = DB::connection('mysql')->table('visitorcorner')
+        $qCorner = DB::connection('satellite')->table('visitorcorner')
             ->select('visittime', 'cardnumber', 'id')
             ->whereBetween('visittime', [$start, $end]);
 

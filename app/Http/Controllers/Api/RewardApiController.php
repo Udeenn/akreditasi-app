@@ -58,7 +58,7 @@ class RewardApiController extends Controller
                 LIMIT 25000
             ";
 
-            $rawVisits = DB::connection('mysql')->select($sqlVisitor, [$start, $end, $start, $end]);
+            $rawVisits = DB::connection('satellite')->select($sqlVisitor, [$start, $end, $start, $end]);
             $cardNumbers = collect($rawVisits)->pluck('cardnumber')->map(fn($c) => trim(strtolower($c)))->unique()->values();
 
             $borrowers = collect();

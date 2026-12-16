@@ -14,10 +14,9 @@ class KohaSchemaSeeder
     {
         $mysqlSchema = Schema::connection('mysql');
         $mysql2Schema = Schema::connection('mysql2');
+        $satelliteSchema = Schema::connection('satellite');
 
         foreach ([
-            'visitorhistory',
-            'visitorcorner',
             'local_eprodi',
             'borrowers',
             'borrower_attributes',
@@ -31,6 +30,10 @@ class KohaSchemaSeeder
             'old_issues',
         ] as $tbl) {
             $mysqlSchema->dropIfExists($tbl);
+        }
+
+        foreach (['visitorhistory', 'visitorcorner'] as $tbl) {
+            $satelliteSchema->dropIfExists($tbl);
         }
 
         if (! $mysqlSchema->hasTable('users')) {
@@ -76,14 +79,14 @@ class KohaSchemaSeeder
             $table->string('nama_prodi')->nullable();
         });
 
-        $mysqlSchema->create('visitorhistory', function (Blueprint $table) {
+        $satelliteSchema->create('visitorhistory', function (Blueprint $table) {
             $table->id();
             $table->string('cardnumber')->nullable();
             $table->dateTime('visittime');
             $table->string('location')->nullable();
         });
 
-        $mysqlSchema->create('visitorcorner', function (Blueprint $table) {
+        $satelliteSchema->create('visitorcorner', function (Blueprint $table) {
             $table->id();
             $table->string('cardnumber')->nullable();
             $table->dateTime('visittime');
@@ -209,7 +212,7 @@ class KohaSchemaSeeder
 
     private static function seedSampleData(): void
     {
-        $mysql = DB::connection('mysql');
+        $satellite = DB::connection('satellite');
         $mysql2 = DB::connection('mysql2');
 
         $mysql2->table('authorised_values')->insert([
@@ -247,11 +250,11 @@ class KohaSchemaSeeder
             ['borrowernumber' => 102, 'code' => 'PRODI', 'attribute' => 'A510'],
         ]);
 
-        $mysql->table('visitorhistory')->insert([
+        $satellite->table('visitorhistory')->insert([
             ['cardnumber' => 'L200230001', 'visittime' => date('Y') . '-03-10 09:00:00', 'location' => 'pusat'],
             ['cardnumber' => 'TC001001', 'visittime' => date('Y') . '-03-10 10:00:00', 'location' => 'fk'],
         ]);
-        $mysql->table('visitorcorner')->insert([
+        $satellite->table('visitorcorner')->insert([
             ['cardnumber' => 'L200230001', 'visittime' => date('Y') . '-03-10 11:00:00', 'notes' => 'pusat'],
         ]);
 

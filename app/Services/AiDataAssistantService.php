@@ -502,11 +502,11 @@ PROMPT;
             ],
             [
                 'name'        => 'run_readonly_sql',
-                'description' => 'Fallback SELECT read-only ke mysql atau mysql2 jika tool lain tidak cukup.',
+                'description' => 'Fallback SELECT read-only ke satellite atau mysql2 jika tool lain tidak cukup.',
                 'parameters'  => [
                     'type'       => 'OBJECT',
                     'properties' => [
-                        'connection' => ['type' => 'STRING', 'description' => 'mysql2|mysql'],
+                        'connection' => ['type' => 'STRING', 'description' => 'mysql2|satellite'],
                         'sql'        => ['type' => 'STRING', 'description' => 'Single SELECT max LIMIT 100'],
                     ],
                     'required' => ['connection', 'sql'],

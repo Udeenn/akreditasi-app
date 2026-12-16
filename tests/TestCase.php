@@ -26,6 +26,7 @@ abstract class TestCase extends BaseTestCase
             $app['config']->set('database.connections.sqlite', $sqliteConfig);
             $app['config']->set('database.connections.mysql', array_merge($sqliteConfig, ['name' => 'mysql']));
             $app['config']->set('database.connections.mysql2', array_merge($sqliteConfig, ['name' => 'mysql2']));
+            $app['config']->set('database.connections.satellite', array_merge($sqliteConfig, ['name' => 'satellite']));
 
             $db = $app->make('db');
             $db->extend('sqlite', function (array $config, string $name) {
@@ -43,6 +44,7 @@ abstract class TestCase extends BaseTestCase
             $db->purge('sqlite');
             $db->purge('mysql');
             $db->purge('mysql2');
+            $db->purge('satellite');
         }
 
         return $app;

@@ -15,7 +15,7 @@ class AiSafeQueryService
     private const MAX_LIMIT = 100;
 
     private const ALLOWED_TABLES = [
-        'mysql' => ['visitorhistory', 'visitorcorner'],
+        'satellite' => ['visitorhistory', 'visitorcorner'],
         'mysql2' => [
             'borrowers',
             'borrower_attributes',
@@ -264,8 +264,8 @@ class AiSafeQueryService
 
         if ($groupBy === 'total') {
             $fetchVisit = function (string $label, string $s, string $e): array {
-                $h = DB::connection('mysql')->table('visitorhistory')->whereBetween('visittime', [$s, $e])->count();
-                $c = DB::connection('mysql')->table('visitorcorner')->whereBetween('visittime', [$s, $e])->count();
+                $h = DB::connection('satellite')->table('visitorhistory')->whereBetween('visittime', [$s, $e])->count();
+                $c = DB::connection('satellite')->table('visitorcorner')->whereBetween('visittime', [$s, $e])->count();
                 return ['Periode' => $label, 'Kunjungan_Utama' => $h, 'Kunjungan_Corner' => $c, 'Total_Kunjungan' => $h + $c];
             };
 
@@ -490,7 +490,7 @@ class AiSafeQueryService
 
     public function executeSafeSelect(string $connection, string $sql): array
     {
-        if (!in_array($connection, ['mysql', 'mysql2'], true)) {
+        if (!in_array($connection, ['satellite', 'mysql2'], true)) {
             throw new InvalidArgumentException("Koneksi database '{$connection}' tidak diizinkan.");
         }
 
@@ -573,8 +573,8 @@ class AiSafeQueryService
     {
         return <<<'SCHEMA'
 mysql2(Koha): borrowers(borrowernumber,cardnumber,firstname,surname,categorycode,dateenrolled,dateexpiry) [Alumni:XA*/%ALUM%; Dosen:TC%; Tendik:STAF*/LIBRARIAN; LB:LB*; Mhs:^[A-Z][0-9]{3}], borrower_attributes(borrowernumber,code,attribute[PRODI]), authorised_values(category[PRODI/CCODE],authorised_value,lib), items(itemnumber,biblionumber,barcode,dateaccessioned,homebranch,itype,ccode,itemcallnumber,itemlost,withdrawn,withdrawn_on,damaged), biblio(biblionumber,title,author), biblioitems(biblioitemnumber,biblionumber,publishercode,publicationyear,cn_class), issues/old_issues(borrowernumber,itemnumber,issuedate,date_due,returndate), statistics(datetime,type[issue/renew/return/localuse],itemnumber,borrowernumber), itemtypes(itemtype,description).
-mysql(Kunjungan): visitorhistory(id,cardnumber,visittime,location), visitorcorner(id,cardnumber,visittime,notes).
-Catatan: Kunjungan(mysql) & Anggota(mysql2) terpisah; ranking pengunjung per kategori wajib pakai tool top_visitors.
+satellite(Kunjungan): visitorhistory(id,cardnumber,visittime,location), visitorcorner(id,cardnumber,visittime,notes).
+Catatan: Kunjungan(satellite) & Anggota(mysql2) terpisah; ranking pengunjung per kategori wajib pakai tool top_visitors.
 SCHEMA;
     }
 
@@ -629,14 +629,14 @@ SCHEMA;
     private function visitCountsBy(string $groupExpr, string $start, string $end, ?array $cards = null, ?int $limit = null): array
     {
         $sub = function (string $table) use ($groupExpr, $start, $end, $cards) {
-            return DB::connection('mysql')->table($table)
+            return DB::connection('satellite')->table($table)
                 ->selectRaw("{$groupExpr} as grp, COUNT(*) as cnt")
                 ->whereBetween('visittime', [$start, $end])
                 ->when($cards !== null, fn($q) => $q->whereIn('cardnumber', $cards))
                 ->groupBy('grp');
         };
 
-        $query = DB::connection('mysql')->query()
+        $query = DB::connection('satellite')->query()
             ->fromSub($sub('visitorhistory')->unionAll($sub('visitorcorner')), 'v')
             ->selectRaw('grp, SUM(cnt) as total')
             ->groupBy('grp');

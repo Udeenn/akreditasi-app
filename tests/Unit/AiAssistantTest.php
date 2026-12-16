@@ -9,7 +9,7 @@ it('allows valid read-only SELECT queries and enforces LIMIT 100', function () {
     $q1 = $svc->validateReadOnlySql('mysql2', "SELECT cardnumber, firstname FROM borrowers WHERE cardnumber LIKE 'XA%'");
     expect($q1)->toEndWith('LIMIT 100');
 
-    $q2 = $svc->validateReadOnlySql('mysql', 'SELECT COUNT(*) as total FROM visitorhistory LIMIT 500');
+    $q2 = $svc->validateReadOnlySql('satellite', 'SELECT COUNT(*) as total FROM visitorhistory LIMIT 500');
     expect($q2)->toEndWith('LIMIT 100');
 });
 
@@ -20,13 +20,15 @@ it('rejects destructive SQL, unapproved tables, sensitive columns, and MySQL met
         ['mysql2', 'DELETE FROM borrowers'],
         ['mysql2', 'SELECT * FROM users'],
         ['mysql',  'SELECT * FROM activity_logs'],
+        ['mysql',  'SELECT * FROM visitorhistory'],
+        ['satellite', 'SELECT * FROM users'],
         ['mysql2', 'SELECT email, cardnumber FROM borrowers'],
         ['mysql2', 'SELECT cardnumber FROM borrowers; DROP TABLE borrowers'],
         ['mysql2', 'SELECT cardnumber FROM borrowers -- comment'],
         ['mysql2', 'SELECT * FROM db_data.users'],
         ['mysql2', 'SELECT cardnumber FROM borrowers UNION SELECT id FROM users'],
         ['mysql2', 'SELECT DATABASE() FROM borrowers'],
-        ['mysql',  'SELECT VERSION() FROM visitorhistory'],
+        ['satellite',  'SELECT VERSION() FROM visitorhistory'],
     ];
 
     foreach ($blockedQueries as [$conn, $sql]) {

@@ -198,11 +198,11 @@ class VisitStatisticsService
                 }
             };
 
-            $qHistory = \Illuminate\Support\Facades\DB::connection('mysql')->table('visitorhistory')
+            $qHistory = \Illuminate\Support\Facades\DB::connection('satellite')->table('visitorhistory')
                 ->select('id', 'visittime', 'cardnumber')
                 ->whereBetween('visittime', [$start, $end]);
 
-            $qCorner = \Illuminate\Support\Facades\DB::connection('mysql')->table('visitorcorner')
+            $qCorner = \Illuminate\Support\Facades\DB::connection('satellite')->table('visitorcorner')
                 ->select('id', 'visittime', 'cardnumber')
                 ->whereBetween('visittime', [$start, $end]);
 

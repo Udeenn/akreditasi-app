@@ -7,16 +7,16 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 beforeEach(function () {
-    Schema::connection('mysql')->dropIfExists('visitorhistory');
-    Schema::connection('mysql')->create('visitorhistory', function (Blueprint $table) {
+    Schema::connection('satellite')->dropIfExists('visitorhistory');
+    Schema::connection('satellite')->create('visitorhistory', function (Blueprint $table) {
         $table->id();
         $table->string('cardnumber')->nullable();
         $table->dateTime('visittime');
         $table->string('location')->nullable();
     });
 
-    Schema::connection('mysql')->dropIfExists('visitorcorner');
-    Schema::connection('mysql')->create('visitorcorner', function (Blueprint $table) {
+    Schema::connection('satellite')->dropIfExists('visitorcorner');
+    Schema::connection('satellite')->create('visitorcorner', function (Blueprint $table) {
         $table->id();
         $table->string('cardnumber')->nullable();
         $table->dateTime('visittime');
@@ -51,12 +51,12 @@ function actingMember(): User
 }
 
 test('kunjungan keseluruhan handles empty lokasi and inverted years without errors', function () {
-    DB::connection('mysql')->table('visitorhistory')->insert([
+    DB::connection('satellite')->table('visitorhistory')->insert([
         ['cardnumber' => 'L100230001', 'visittime' => '2026-03-10 09:00:00', 'location' => 'pusat'],
         ['cardnumber' => 'L100230002', 'visittime' => '2026-03-11 10:00:00', 'location' => 'fk'],
         ['cardnumber' => 'L100230003', 'visittime' => '2025-11-05 11:00:00', 'location' => 'pusat'],
     ]);
-    DB::connection('mysql')->table('visitorcorner')->insert([
+    DB::connection('satellite')->table('visitorcorner')->insert([
         ['cardnumber' => 'L100230004', 'visittime' => '2026-03-12 08:30:00', 'notes' => 'pusat'],
     ]);
 

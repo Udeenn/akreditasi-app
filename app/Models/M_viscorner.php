@@ -8,7 +8,7 @@ use PhpParser\Node\Expr\FuncCall;
 
 class M_viscorner extends Model
 {
-    protected $connection = 'mysql2';
+    protected $connection = 'satellite';
     use HasFactory;
 
     protected $table = 'visitorcorner';

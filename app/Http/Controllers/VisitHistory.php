@@ -357,11 +357,11 @@ class VisitHistory extends Controller
         $paginatedData = Cache::remember($cacheKey, 3600, function() use ($start, $end, $targetKode) {
             
             // A. Raw Visits
-            $qHistory = DB::connection('mysql')->table('visitorhistory')
+            $qHistory = DB::connection('satellite')->table('visitorhistory')
                 ->select('cardnumber', 'visittime')
                 ->whereBetween('visittime', [$start, $end]);
 
-            $qCorner = DB::connection('mysql')->table('visitorcorner')
+            $qCorner = DB::connection('satellite')->table('visitorcorner')
                 ->select('cardnumber', 'visittime')
                 ->whereBetween('visittime', [$start, $end]);
 
@@ -615,12 +615,12 @@ class VisitHistory extends Controller
 
     private function buildDailyVisitorBreakdown(string $startDate, string $endDate): array
     {
-        $qHistory = DB::connection('mysql')->table('visitorhistory')
+        $qHistory = DB::connection('satellite')->table('visitorhistory')
             ->selectRaw('UPPER(TRIM(cardnumber)) as cardnumber, COUNT(*) as visit_count')
             ->whereBetween('visittime', [$startDate, $endDate])
             ->groupByRaw('UPPER(TRIM(cardnumber))');
 
-        $qCorner = DB::connection('mysql')->table('visitorcorner')
+        $qCorner = DB::connection('satellite')->table('visitorcorner')
             ->selectRaw('UPPER(TRIM(cardnumber)) as cardnumber, COUNT(*) as visit_count')
             ->whereBetween('visittime', [$startDate, $endDate])
             ->groupByRaw('UPPER(TRIM(cardnumber))');
@@ -728,11 +728,11 @@ class VisitHistory extends Controller
 
         $validCardnumber = $fullBorrowerDetails->cardnumber;
 
-        $queryHistory = DB::connection('mysql')->table('visitorhistory')
+        $queryHistory = DB::connection('satellite')->table('visitorhistory')
             ->select(DB::raw('DATE_FORMAT(visittime, "%Y%m") as tahun_bulan'), DB::raw("COUNT(*) as total"))
             ->where('cardnumber', $validCardnumber);
 
-        $queryCorner = DB::connection('mysql')->table('visitorcorner')
+        $queryCorner = DB::connection('satellite')->table('visitorcorner')
             ->select(DB::raw('DATE_FORMAT(visittime, "%Y%m") as tahun_bulan'), DB::raw("COUNT(*) as total"))
             ->where('cardnumber', $validCardnumber);
 
@@ -746,7 +746,7 @@ class VisitHistory extends Controller
 
         $unionQuery = $queryHistory->unionAll($queryCorner);
 
-        $semuaKunjungan = DB::connection('mysql')
+        $semuaKunjungan = DB::connection('satellite')
             ->table(DB::raw("({$unionQuery->toSql()}) as combined"))
             ->mergeBindings($unionQuery)
             ->select('tahun_bulan', DB::raw('SUM(total) as jumlah_kunjungan'))
@@ -826,7 +826,7 @@ class VisitHistory extends Controller
             ];
 
             // 2. Query History (Gunakan whereBetween sargable)
-            $queryHistory = DB::connection('mysql')->table('visitorhistory')
+            $queryHistory = DB::connection('satellite')->table('visitorhistory')
                 ->select('visittime as visit_date', DB::raw("IFNULL(location, 'pusat') as visit_location"))
                 ->where('cardnumber', $cardnumber)
                 ->whereBetween('visittime', [$startMonth, $endMonth]);
@@ -836,14 +836,14 @@ class VisitHistory extends Controller
                 ? DB::raw("COALESCE(NULLIF(notes, ''), 'pusat') as visit_location")
                 : DB::raw("'pusat' as visit_location");
 
-            $queryCorner = DB::connection('mysql')->table('visitorcorner')
+            $queryCorner = DB::connection('satellite')->table('visitorcorner')
                 ->select('visittime as visit_date', $cornerLocExpr)
                 ->where('cardnumber', $cardnumber)
                 ->whereBetween('visittime', [$startMonth, $endMonth]);
 
             $unionQuery = $queryHistory->unionAll($queryCorner);
 
-            $dataLokasi = DB::connection('mysql')
+            $dataLokasi = DB::connection('satellite')
                 ->table(DB::raw("({$unionQuery->toSql()}) as combined"))
                 ->mergeBindings($unionQuery)
                 ->orderBy('visit_date', 'ASC')
@@ -1024,8 +1024,8 @@ class VisitHistory extends Controller
                 return $q;
             };
 
-            $hQuery = DB::connection('mysql')->table('visitorhistory')->select(DB::raw("{$groupByFormat} as periode"), DB::raw("COUNT(*) as jumlah"));
-            $cQuery = DB::connection('mysql')->table('visitorcorner')->select(DB::raw("{$groupByFormat} as periode"), DB::raw("COUNT(*) as jumlah"));
+            $hQuery = DB::connection('satellite')->table('visitorhistory')->select(DB::raw("{$groupByFormat} as periode"), DB::raw("COUNT(*) as jumlah"));
+            $cQuery = DB::connection('satellite')->table('visitorcorner')->select(DB::raw("{$groupByFormat} as periode"), DB::raw("COUNT(*) as jumlah"));
 
             $allResults = $applyFilter($hQuery, 'location')->groupBy('periode')->get()
                 ->merge($applyCornerFilter($cQuery)->groupBy('periode')->get());
@@ -1038,11 +1038,11 @@ class VisitHistory extends Controller
             $count = $allSummarizedResults->count();
 
             // Query Top Lokasi
-            $hLocQuery = DB::connection('mysql')->table('visitorhistory')->select(DB::raw("IFNULL(location, 'pusat') as lokasi"), DB::raw("COUNT(*) as jumlah"));
+            $hLocQuery = DB::connection('satellite')->table('visitorhistory')->select(DB::raw("IFNULL(location, 'pusat') as lokasi"), DB::raw("COUNT(*) as jumlah"));
             $cornerLocExpr = $hasNotes
                 ? DB::raw("COALESCE(NULLIF(notes, ''), 'pusat') as lokasi")
                 : DB::raw("'pusat' as lokasi");
-            $cLocQuery = DB::connection('mysql')->table('visitorcorner')->select($cornerLocExpr, DB::raw("COUNT(*) as jumlah"));
+            $cLocQuery = DB::connection('satellite')->table('visitorcorner')->select($cornerLocExpr, DB::raw("COUNT(*) as jumlah"));
 
             $allLokasiResults = $applyFilter($hLocQuery, 'location')->groupBy('lokasi')->get()
                 ->merge($applyCornerFilter($cLocQuery)->groupBy('lokasi')->get());
