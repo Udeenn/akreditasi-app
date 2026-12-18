@@ -118,3 +118,28 @@ test('custom bootstrap-5 pagination renders floating pills, chevron icons, and I
         ->toContain('aria-label="Sebelumnya"')
         ->toContain('aria-label="Selanjutnya"');
 });
+
+test('dynamic modal and table renderers escape Koha strings with shared escHtml helper', function () {
+    $paginationJs = file_get_contents(public_path('js/app-pagination.js'));
+    expect($paginationJs)
+        ->toContain('window.escHtml')
+        ->toContain('window.escHtml(paginator.prev_page_url)')
+        ->toContain('window.escHtml(link.url)');
+
+    $expectations = [
+        resource_path('views/pages/peminjaman/keseluruhan.blade.php') => ['escHtml(buku.judul_buku)', 'escHtml(peminjam.nama_peminjam)', 'escHtml(peminjam.nim)'],
+        resource_path('views/pages/peminjaman/prodi.blade.php') => ['escHtml(b.title)', 'escHtml(item.nama_peminjam)', 'escHtml(item.cardnumber)'],
+        resource_path('views/pages/peminjaman/buku-terlaris-prodi.blade.php') => ['escHtml(item.cardnumber', 'escHtml(item.nama_peminjam'],
+        resource_path('views/pages/kunjungan/prodi.blade.php') => ['escHtml(item.cardnumber)', 'escHtml(item.nama)'],
+        resource_path('views/pages/kunjungan/harian.blade.php') => ['escHtml(pengunjung.nama)', 'escHtml(pengunjung.cardnumber)'],
+        resource_path('views/pages/kunjungan/cek-kehadiran.blade.php') => ['escHtml(lokasi.visit_location)', 'escHtml(result.error)'],
+        resource_path('views/pages/penggunaan/keterpakaian-koleksi.blade.php') => ['escHtml(item.judul_buku)', 'escHtml(item.barcode)'],
+    ];
+
+    foreach ($expectations as $path => $needles) {
+        $content = file_get_contents($path);
+        foreach ($needles as $needle) {
+            expect($content)->toContain($needle);
+        }
+    }
+});

@@ -346,10 +346,10 @@
                             rows += `
                                 <tr>
                                     <td class="text-center text-muted">${startNo + index}</td>
-                                    <td class="fw-bold">${item.cardnumber ?? '-'}</td>
-                                    <td>${item.nama_peminjam ?? '-'}</td>
-                                    <td class="text-center">${item.waktu_transaksi}</td>
-                                    <td class="text-center"><span class="badge ${badgeClass} px-2 py-1">${transLabel}</span></td>
+                                    <td class="fw-bold">${escHtml(item.cardnumber ?? '-')}</td>
+                                    <td>${escHtml(item.nama_peminjam ?? '-')}</td>
+                                    <td class="text-center">${escHtml(item.waktu_transaksi)}</td>
+                                    <td class="text-center"><span class="badge ${badgeClass} px-2 py-1">${escHtml(transLabel)}</span></td>
                                 </tr>
                             `;
                         });

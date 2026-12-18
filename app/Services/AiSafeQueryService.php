@@ -543,11 +543,13 @@ class AiSafeQueryService
         }
 
         $allowedTables = self::ALLOWED_TABLES[$connection] ?? [];
-        if (!preg_match_all('/\b(?:FROM|JOIN)\s+([`a-zA-Z0-9_.]+)/i', $stripped, $matches) || empty($matches[1])) {
+        $tables = $this->extractReferencedTables($stripped);
+
+        if (empty($tables)) {
             throw new InvalidArgumentException('Query harus menyebutkan tabel sumber secara eksplisit.');
         }
 
-        foreach ($matches[1] as $rawTable) {
+        foreach ($tables as $rawTable) {
             $table = strtolower(str_replace('`', '', trim($rawTable)));
             if (str_contains($table, '.')) {
                 throw new InvalidArgumentException("Referensi lintas-database '{$rawTable}' tidak diizinkan.");
@@ -567,6 +569,92 @@ class AiSafeQueryService
         }
 
         return $sql;
+    }
+
+    /**
+     * Ekstrak seluruh nama tabel pada klausa FROM/JOIN/comma-join di semua kedalaman subquery.
+     */
+    private function extractReferencedTables(string $stripped): array
+    {
+        preg_match_all('/`[^`]+`|[a-zA-Z0-9_.]+|[(),]|>=|<=|<>|!=|\S/', $stripped, $m);
+        $tokens = $m[0] ?? [];
+        $n = count($tokens);
+
+        $tables = [];
+        $depth = 0;
+        $needFromAtDepth = [];
+        $inFromAtDepth = [];
+        $expectTableAtDepth = null;
+
+        $clauseEndKeywords = ['WHERE', 'GROUP', 'HAVING', 'ORDER', 'LIMIT', 'UNION', 'EXCEPT', 'INTERSECT', 'WINDOW', 'FOR', 'LOCK'];
+
+        for ($i = 0; $i < $n; $i++) {
+            $tok = $tokens[$i];
+            $upper = strtoupper($tok);
+
+            if ($tok === '(') {
+                $depth++;
+                continue;
+            }
+            if ($tok === ')') {
+                unset($needFromAtDepth[$depth], $inFromAtDepth[$depth]);
+                if ($expectTableAtDepth !== null && $expectTableAtDepth >= $depth) {
+                    $expectTableAtDepth = null;
+                }
+                $depth = max(0, $depth - 1);
+                continue;
+            }
+
+            if ($expectTableAtDepth === $depth) {
+                if (!preg_match('/^[`a-zA-Z_][`a-zA-Z0-9_.]*$/', $tok)) {
+                    throw new InvalidArgumentException('Referensi tabel sumber tidak valid.');
+                }
+                $tables[] = $tok;
+                $expectTableAtDepth = null;
+                continue;
+            }
+
+            if ($upper === 'SELECT') {
+                $needFromAtDepth[$depth] = true;
+                continue;
+            }
+
+            if ($upper === 'FROM' && !empty($needFromAtDepth[$depth])) {
+                $needFromAtDepth[$depth] = false;
+                $inFromAtDepth[$depth] = true;
+
+                if ($i + 1 < $n && $tokens[$i + 1] === '(') {
+                    $afterParen = $i + 2 < $n ? strtoupper($tokens[$i + 2]) : '';
+                    if ($afterParen !== 'SELECT') {
+                        throw new InvalidArgumentException('Ekspresi tabel dalam tanda kurung tidak diizinkan.');
+                    }
+                    continue;
+                }
+
+                $expectTableAtDepth = $depth;
+                continue;
+            }
+
+            if (!empty($inFromAtDepth[$depth])) {
+                if (in_array($upper, $clauseEndKeywords, true)) {
+                    $inFromAtDepth[$depth] = false;
+                    continue;
+                }
+
+                if ($tok === ',' || $upper === 'JOIN') {
+                    if ($i + 1 < $n && $tokens[$i + 1] === '(') {
+                        $afterParen = $i + 2 < $n ? strtoupper($tokens[$i + 2]) : '';
+                        if ($afterParen !== 'SELECT') {
+                            throw new InvalidArgumentException('Ekspresi tabel dalam tanda kurung tidak diizinkan.');
+                        }
+                        continue;
+                    }
+                    $expectTableAtDepth = $depth;
+                }
+            }
+        }
+
+        return $tables;
     }
 
     public static function getSchemaPrompt(): string

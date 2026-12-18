@@ -335,7 +335,7 @@
                 const headerText = document.querySelector('.page-header-subtitle');
                 if (headerText) {
                     if (prodiSelect.value && prodiSelect.value !== 'semua') {
-                        headerText.innerHTML = 'Menampilkan data aktif untuk: <strong>' + selectedOption.text.trim() + '</strong>';
+                        headerText.innerHTML = 'Menampilkan data aktif untuk: <strong>' + escHtml(selectedOption.text.trim()) + '</strong>';
                     } else {
                         headerText.textContent = 'Daftar seluruh buku yang sedang dipinjam saat ini.';
                     }
@@ -386,9 +386,9 @@
                             });
 
                             csv.push(`"Laporan Peminjaman Berlangsung"`);
-                            csv.push(`"Filter Program Studi"${delimiter}"${filterLabel}"`);
-                            csv.push(`"Tanggal Export"${delimiter}"${exportDate}"`);
-                            csv.push(`"Total Data"${delimiter}"${result.data.length}"`);
+                            csv.push([csvCell('Filter Program Studi', delimiter, true), csvCell(filterLabel, delimiter, true)].join(delimiter));
+                            csv.push([csvCell('Tanggal Export', delimiter, true), csvCell(exportDate, delimiter, true)].join(delimiter));
+                            csv.push([csvCell('Total Data', delimiter, true), csvCell(result.data.length, delimiter, true)].join(delimiter));
                             csv.push(''); // Baris kosong pemisah
 
                             // --- COLUMN HEADERS ---
@@ -400,11 +400,11 @@
                             result.data.forEach((row, idx) => {
                                 csv.push([
                                     idx + 1,
-                                    row.BukuDipinjamSaat,
-                                    `"${row.JudulBuku.replace(/"/g, '""')}"`,
-                                    `"${row.BarcodeBuku}"`,
-                                    `"${row.Peminjam.replace(/"/g, '""')}"`,
-                                    row.BatasWaktuPengembalian
+                                    csvCell(row.BukuDipinjamSaat, delimiter),
+                                    csvCell(row.JudulBuku || '', delimiter, true),
+                                    csvCell(row.BarcodeBuku || '', delimiter, true),
+                                    csvCell(row.Peminjam || '', delimiter, true),
+                                    csvCell(row.BatasWaktuPengembalian, delimiter)
                                 ].join(delimiter));
                             });
 

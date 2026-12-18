@@ -73,6 +73,19 @@ RUN mkdir -p storage/framework/cache storage/framework/sessions \
     && chown -R www-data:www-data storage bootstrap/cache vendor \
     && chmod -R 775 storage bootstrap/cache vendor
 
+# Hardening PHP runtime production
+RUN { \
+    echo 'expose_php = Off'; \
+    echo 'display_errors = Off'; \
+    echo 'display_startup_errors = Off'; \
+    echo 'log_errors = On'; \
+    echo 'cgi.fix_pathinfo = 0'; \
+    echo 'allow_url_include = Off'; \
+    echo 'session.use_strict_mode = 1'; \
+    echo 'session.cookie_httponly = 1'; \
+    echo 'session.cookie_samesite = Lax'; \
+} > /usr/local/etc/php/conf.d/zz-app-prod.ini
+
 # Gunakan port 9001 agar tidak konflik dengan Portainer (port 9000)
 RUN echo 'listen = 9001' >> /usr/local/etc/php-fpm.d/zz-docker.conf
 

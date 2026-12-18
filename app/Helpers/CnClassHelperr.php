@@ -64,7 +64,7 @@ final class CnClassHelperr
     }
 
     /** @return array{0: array<string, array>, 1: array<string,string>} [$rulesets, $alias] */
-    private static function getAllProdiData(): array
+    public static function getAllProdiData(): array
     {
         if (!empty(self::$CACHE)) return self::$CACHE;
 
@@ -97,6 +97,11 @@ final class CnClassHelperr
         }
 
         return self::$CACHE = self::getHardcodedProdiData();
+    }
+
+    public static function clearMemoryCache(): void
+    {
+        self::$CACHE = [];
     }
 
     private static function getHardcodedProdiData(): array

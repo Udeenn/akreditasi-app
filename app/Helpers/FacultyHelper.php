@@ -36,26 +36,7 @@ class FacultyHelper
         $prodiCode = strtoupper(trim((string) $prodiCode));
         if ($prodiCode === '') return 'Lainnya';
 
-        // 1. Ambil dari static memory cache / Cache::rememberForever
-        if (self::$memoryCache === null) {
-            try {
-                self::$memoryCache = Cache::rememberForever('faculty_prodi_mapping_data', function () {
-                    return FacultyProdiMapping::with('faculty')
-                        ->get()
-                        ->map(function ($item) {
-                            return [
-                                'faculty_name' => $item->faculty->name ?? 'Lainnya',
-                                'prodi_code'   => strtoupper(trim($item->prodi_code)),
-                            ];
-                        })
-                        ->toArray();
-                });
-            } catch (\Throwable $e) {
-                self::$memoryCache = [];
-            }
-        }
-
-        $mappings = self::$memoryCache;
+        $mappings = self::getAllMappings();
 
         if (!empty($mappings)) {
             // A. Cek Exact Match
@@ -95,6 +76,34 @@ class FacultyHelper
 
         // 2. FALLBACK: Logika Hardcode asli
         return self::mapCodeToFacultyHardcoded($prodiCode);
+    }
+
+    /**
+     * Ambil seluruh mapping fakultas-prodi dari cache atau database.
+     *
+     * @return array<int, array{faculty_name: string, prodi_code: string}>
+     */
+    public static function getAllMappings(): array
+    {
+        if (self::$memoryCache === null) {
+            try {
+                self::$memoryCache = Cache::rememberForever('faculty_prodi_mapping_data', function () {
+                    return FacultyProdiMapping::with('faculty')
+                        ->get()
+                        ->map(function ($item) {
+                            return [
+                                'faculty_name' => $item->faculty->name ?? 'Lainnya',
+                                'prodi_code'   => strtoupper(trim($item->prodi_code)),
+                            ];
+                        })
+                        ->toArray();
+                });
+            } catch (\Throwable $e) {
+                self::$memoryCache = [];
+            }
+        }
+
+        return self::$memoryCache;
     }
 
     /**

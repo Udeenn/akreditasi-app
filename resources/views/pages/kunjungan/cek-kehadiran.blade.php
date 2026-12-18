@@ -350,8 +350,10 @@
                                             formattedDate = row.tahun_bulan;
                                         }
                                     }
-                                    csv.push([index + 1, `"${formattedDate}"`, row
-                                        .jumlah_kunjungan || 0
+                                    csv.push([
+                                        index + 1,
+                                        csvCell(formattedDate, delimiter, true),
+                                        csvCell(row.jumlah_kunjungan || 0, delimiter)
                                     ].join(delimiter));
                                 });
 
@@ -492,8 +494,8 @@
                                     const tr = document.createElement('tr');
                                     tr.innerHTML = `
                                     <td class="text-center text-muted small">${startCount + index + 1}</td>
-                                    <td class="text-body fw-medium">${dateFormatted}</td>
-                                    <td><span class="badge bg-primary-soft text-primary l border border-info border-opacity-25">${lokasi.visit_location}</span></td>
+                                    <td class="text-body fw-medium">${escHtml(dateFormatted)}</td>
+                                    <td><span class="badge bg-primary-soft text-primary l border border-info border-opacity-25">${escHtml(lokasi.visit_location)}</span></td>
                                 `;
                                     lokasiTableBody.appendChild(tr);
                                 });
@@ -520,7 +522,7 @@
                             }
                         } else {
                             lokasiTableBody.innerHTML =
-                                `<tr><td colspan="3" class="text-danger text-center py-4">Error: ${result.error}</td></tr>`;
+                                `<tr><td colspan="3" class="text-danger text-center py-4">Error: ${escHtml(result.error)}</td></tr>`;
                         }
                     } catch (error) {
                         console.error(error);

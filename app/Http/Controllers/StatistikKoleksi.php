@@ -632,16 +632,16 @@ class StatistikKoleksi extends Controller
                 $judulTahun .= ' | Status Withdrawn: Semua';
             }
             
-            fputcsv($file, [$judulProdi . ' - ' . $judulTahun], ';');
+            fputcsv($file, \App\Traits\CsvExportable::sanitizeCsvRow([$judulProdi . ' - ' . $judulTahun]), ';');
             fputcsv($file, [''], ';');
-            fputcsv($file, $headers, ';');
+            fputcsv($file, \App\Traits\CsvExportable::sanitizeCsvRow($headers), ';');
 
             $i = 1;
             $previousJudul = null; 
 
             foreach ($data as $row) {
                 $rowData = $rowMapper($row, $i, $previousJudul);
-                if (!empty($rowData)) fputcsv($file, $rowData, ';');
+                if (!empty($rowData)) fputcsv($file, \App\Traits\CsvExportable::sanitizeCsvRow($rowData), ';');
             }
             fclose($file);
         };

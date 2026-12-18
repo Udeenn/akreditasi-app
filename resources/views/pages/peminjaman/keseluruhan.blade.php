@@ -514,13 +514,13 @@
                                     '<span class="badge bg-warning text-dark ms-1"><i class="fas fa-sync me-1"></i>Perpanjang</span>' :
                                     '<span class="badge bg-success ms-1"><i class="fas fa-arrow-down me-1"></i>Kembali</span>'
                                 );
-                            return `<div class="my-1 py-1"><i class="fas fa-book text-muted me-1"></i> ${buku.judul_buku} ${badge} <small class="text-muted ms-1">(${buku.waktu_transaksi})</small></div>`;
+                            return `<div class="my-1 py-1"><i class="fas fa-book text-muted me-1"></i> ${escHtml(buku.judul_buku)} ${badge} <small class="text-muted ms-1">(${escHtml(buku.waktu_transaksi)})</small></div>`;
                         }).join('');
 
                         allRowsHtml += `<tr>
-                            <td class="text-center fw-bold text-secondary">${result.from + index}</td>
-                            <td>${peminjam.nama_peminjam}</td>
-                            <td><span>${peminjam.nim}</span></td>
+                            <td class="text-center fw-bold text-secondary">${Number(result.from || 0) + index}</td>
+                            <td>${escHtml(peminjam.nama_peminjam)}</td>
+                            <td><span>${escHtml(peminjam.nim)}</span></td>
                             <td class="p-0"><div class="px-2 py-2 small">${detailBukuHtml}</div></td>
                         </tr>`;
                     });
@@ -579,12 +579,12 @@
 
                         let rowData = [
                             index + 1,
-                            `"${periode}"`,
-                            issue,
-                            renew,
-                            kembali,
-                            sirkulasi,
-                            peminjam
+                            csvCell(periode, delimiter, true),
+                            csvCell(issue, delimiter),
+                            csvCell(renew, delimiter),
+                            csvCell(kembali, delimiter),
+                            csvCell(sirkulasi, delimiter),
+                            csvCell(peminjam, delimiter)
                         ];
 
                         csv.push(rowData.join(delimiter));

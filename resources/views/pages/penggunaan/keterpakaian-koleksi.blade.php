@@ -351,15 +351,15 @@
                                     '<span class="badge bg-warning-soft text-warning px-3 py-2"><i class="fas fa-sync me-1"></i>Perpanjang</span>' :
                                     (item.tipe_transaksi === 'return' ? 
                                         '<span class="badge bg-success-soft text-success px-3 py-2"><i class="fas fa-arrow-down me-1"></i>Kembali</span>' :
-                                        `<span class="badge bg-info-soft text-info px-3 py-2">${item.tipe_transaksi}</span>`
+                                        `<span class="badge bg-info-soft text-info px-3 py-2">${escHtml(item.tipe_transaksi)}</span>`
                                     )
                                 );
 
                     allRowsHtml += `
                 <tr>
-                    <td class="px-4 fw-medium text-body"><i class="fas fa-book text-muted me-2"></i>${item.judul_buku}</td>
-                    <td class="text-center"><span class="badge border text-body px-3 py-2">${item.barcode}</span></td>
-                    <td class="text-center text-muted small"><i class="far fa-clock me-1"></i>${moment(item.waktu_transaksi).format('DD MMM YYYY, HH:mm')}</td>
+                    <td class="px-4 fw-medium text-body"><i class="fas fa-book text-muted me-2"></i>${escHtml(item.judul_buku)}</td>
+                    <td class="text-center"><span class="badge border text-body px-3 py-2">${escHtml(item.barcode)}</span></td>
+                    <td class="text-center text-muted small"><i class="far fa-clock me-1"></i>${escHtml(moment(item.waktu_transaksi).format('DD MMM YYYY, HH:mm'))}</td>
                     <td class="text-center">${badgeTipe}</td>
                 </tr>
             `;

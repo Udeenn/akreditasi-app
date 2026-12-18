@@ -593,10 +593,6 @@
                   const rankingMahasiswa = @json($rankingMahasiswa ?? []);
                   let currentRankingLimit = 10;
 
-                  const escHtml = (str) => String(str ?? '').replace(/[&<>"']/g, (m) => ({
-                      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-                  }[m]));
-
                   window.renderPeminjamanProdiRanking = function(limit) {
                       const q = ($('#searchMahasiswaPeminjamInput').val() || '').trim().toLowerCase();
                       const filtered = q
@@ -738,13 +734,13 @@
                                 (b.transaksi === 'renew' ?
                                     '<span class="badge bg-warning text-dark ms-1">Perpanjang</span>' :
                                     '<span class="badge bg-success ms-1">Kembali</span>');
-                            return `<div class="mb-1 pb-1 "><i class="fas fa-book text-muted me-1"></i> ${b.title} ${badge} <small class="text-muted">(${b.waktu_transaksi})</small></div>`;
+                            return `<div class="mb-1 pb-1 "><i class="fas fa-book text-muted me-1"></i> ${escHtml(b.title)} ${badge} <small class="text-muted">(${escHtml(b.waktu_transaksi)})</small></div>`;
                         }).join('');
 
                         rows += `<tr>
-                            <td class="text-center text-muted fw-bold">${paginator.from + index}</td>
-                            <td>${item.nama_peminjam}</td>
-                            <td><span class="badge border text-body">${item.cardnumber}</span></td>
+                            <td class="text-center text-muted fw-bold">${Number(paginator.from || 0) + index}</td>
+                            <td>${escHtml(item.nama_peminjam)}</td>
+                            <td><span class="badge border text-body">${escHtml(item.cardnumber)}</span></td>
                             <td><div class="small">${books}</div></td>
                         </tr>`;
                     });
@@ -805,11 +801,11 @@
 
                         csv.push([
                             index + 1,
-                            `"${periode}"`,
-                            row.jumlah_issue,
-                            row.jumlah_renew,
-                            row.jumlah_pengembalian,
-                            row.total_sirkulasi
+                            csvCell(periode, delimiter, true),
+                            csvCell(row.jumlah_issue, delimiter),
+                            csvCell(row.jumlah_renew, delimiter),
+                            csvCell(row.jumlah_pengembalian, delimiter),
+                            csvCell(row.total_sirkulasi, delimiter)
                         ].join(delimiter));
                     });
 

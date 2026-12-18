@@ -73,7 +73,7 @@ class ActivityLogController extends Controller
             $no = 1;
             $query->chunk(200, function ($rows) use ($out, &$no) {
                 foreach ($rows as $log) {
-                    fputcsv($out, [
+                    fputcsv($out, \App\Traits\CsvExportable::sanitizeCsvRow([
                         $no++,
                         $log->created_at->timezone('Asia/Jakarta')->format('d/m/Y H:i:s'),
                         $log->username     ?? '-',
@@ -85,7 +85,7 @@ class ActivityLogController extends Controller
                         $log->ip_address   ?? '-',
                         $log->status_code  ?? '-',
                         $log->user_agent   ?? '-',
-                    ]);
+                    ]));
                 }
             });
 

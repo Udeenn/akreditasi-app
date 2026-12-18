@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\DashboardApiController;
 use App\Http\Controllers\Api\KunjunganApiController;
 use App\Http\Controllers\Api\KoleksiApiController;
 use App\Http\Controllers\Api\PeminjamanApiController;
+use App\Http\Controllers\Api\PengaturanApiController;
 use App\Http\Controllers\Api\RewardApiController;
 
 /*
@@ -43,6 +44,13 @@ Route::prefix('v1')->middleware(['throttle:api', 'api.key'])->group(function () 
     Route::prefix('reward')->group(function () {
         Route::get('/pemustaka', [RewardApiController::class, 'pemustaka']);
         Route::get('/peminjam', [RewardApiController::class, 'peminjam']);
+    });
+
+    // Pengaturan (Read-only referensi untuk aplikasi lain)
+    Route::prefix('pengaturan')->group(function () {
+        Route::get('/cnclass', [PengaturanApiController::class, 'cnclass']);
+        Route::get('/fakultas', [PengaturanApiController::class, 'fakultas']);
+        Route::get('/prodi-tampil', [PengaturanApiController::class, 'prodiTampil']);
     });
 });
 

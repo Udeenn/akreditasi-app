@@ -140,25 +140,14 @@
 
 
                     const headers = Array.from(table.querySelectorAll('thead th')).map(th => {
-                        let text = th.innerText.trim();
-                        text = text.replace(/"/g, '""');
-                        if (text.includes(delimiter) || text.includes('"') || text.includes('\n')) {
-                            text = `"${text}"`;
-                        }
-                        return text;
+                        return csvCell(th.innerText.trim(), delimiter);
                     });
                     csv.push(headers.join(delimiter));
 
                     const rows = table.querySelectorAll('tbody tr');
                     rows.forEach(row => {
                         const rowData = Array.from(row.querySelectorAll('td')).map(td => {
-                            let text = td.innerText.trim();
-                            text = text.replace(/"/g, '""');
-                            if (text.includes(delimiter) || text.includes('"') || text
-                                .includes('\n')) {
-                                text = `"${text}"`;
-                            }
-                            return text;
+                            return csvCell(td.innerText.trim(), delimiter);
                         });
                         csv.push(rowData.join(delimiter));
                     });

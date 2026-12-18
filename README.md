@@ -1,291 +1,73 @@
-# 📚 Sistem Akreditasi Perpustakaan Universitas
+# Sistem Statistik & Akreditasi Perpustakaan UMS
 
-Aplikasi web berbasis Laravel untuk mendukung proses akreditasi perpustakaan universitas dengan fitur manajemen data, statistik, dan pelaporan yang komprehensif.
-
-## 🚀 Fitur Utama
-
-### 📊 Manajemen Data
-- **Staff & Personil**: Pengelolaan data staf perpustakaan
-- **Pelatihan**: Pencatatan program pelatihan dan pengembangan kompetensi
-- **Sertifikasi**: Manajemen sertifikasi profesional staf
-- **SKP**: Sistem penilaian kinerja pegawai
-- **Ijazah & Transkrip**: Pengelolaan data akademik
-
-### 🤝 Kerja Sama
-- **MoU (Memorandum of Understanding)**: Manajemen kerja sama dengan institusi lain
-- **Statistik Koleksi**: Analisis dan laporan koleksi perpustakaan
-
-### 📈 Statistik & Laporan
-- **Visit History**: Pencatatan kunjungan perpustakaan
-- **Laporan Kehadiran**: Sistem absensi dan pelaporan kehadiran
-- **Dashboard Analytics**: Visualisasi data dengan grafik dan chart
-
-### 📚 Manajemen Koleksi
-- **E-Book**: Pengelolaan koleksi buku digital
-- **Periodikal**: Manajemen majalah dan jurnal
-- **Peminjaman**: Sistem peminjaman dan pengembalian
-
-## 🛠️ Teknologi yang Digunakan
-
-### Backend
-- **Laravel 11** - Framework PHP modern
-- **PHP 8.2+** - Bahasa pemrograman utama
-- **MySQL** - Database relasional
-- **Redis** - Cache dan session management
-
-### Frontend
-- **Blade Template Engine** - Templating Laravel
-- **Tailwind CSS** - Utility-first CSS framework
-- **Alpine.js** - JavaScript minimal untuk interaktivitas
-- **Chart.js** - Visualisasi data
-
-### Tools & Libraries
-- **Laravel Breeze** - Authentication scaffolding
-- **Laravel DomPDF** - Export PDF
-- **Yajra DataTables** - Tabel interaktif
-- **Pest PHP** - Testing framework
-
-## 📋 Persyaratan Sistem
-
-- PHP 8.2 atau lebih tinggi
-- Composer
-- MySQL 8.0+
-- Node.js & NPM
-- Web Server (Apache/Nginx)
-
-## 🚀 Instalasi
-
-### 1. Clone Repository
-```bash
-git clone [repository-url]
-cd akreditasi-app
-```
-
-### 2. Install Dependencies
-```bash
-# Install PHP dependencies
-composer install
-
-# Install NPM dependencies
-npm install
-```
-
-### 3. Setup Environment
-```bash
-# Copy environment file
-cp .env.example .env
-
-# Generate application key
-php artisan key:generate
-```
-
-### 4. Database Setup
-```bash
-# Create database
-mysql -u root -p
-CREATE DATABASE akreditasi_app;
-exit
-
-# Run migrations
-php artisan migrate
-
-# Run seeders (optional)
-php artisan db:seed
-```
-
-### 5. Build Assets
-```bash
-# Development
-npm run dev
-
-# Production
-npm run build
-```
-
-### 6. Start Development Server
-```bash
-php artisan serve
-```
-
-## ⚙️ Konfigurasi
-
-### Database Configuration
-Edit file `.env`:
-```env
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=akreditasi_app
-DB_USERNAME=root
-DB_PASSWORD=
-```
-
-### Mail Configuration (Optional)
-```env
-MAIL_MAILER=smtp
-MAIL_HOST=smtp.mailtrap.io
-MAIL_PORT=2525
-MAIL_USERNAME=null
-MAIL_PASSWORD=null
-MAIL_ENCRYPTION=null
-MAIL_FROM_ADDRESS="hello@example.com"
-MAIL_FROM_NAME="${APP_NAME}"
-```
-
-## 📁 Struktur Direktori
-
-```
-akreditasi-app/
-├── app/
-│   ├── Http/
-│   │   ├── Controllers/
-│   │   ├── Middleware/
-│   │   └── Requests/
-│   ├── Models/
-│   └── Helpers/
-├── database/
-│   ├── migrations/
-│   └── seeders/
-├── resources/
-│   ├── views/
-│   ├── css/
-│   └── js/
-├── public/
-│   ├── css/
-│   ├── js/
-│   └── img/
-├── routes/
-├── storage/
-└── tests/
-```
-
-## 🔧 Perintah Artisan
-
-```bash
-# Clear cache
-php artisan cache:clear
-php artisan route:clear
-php artisan view:clear
-php artisan config:clear
-
-# Run migrations
-php artisan migrate
-
-# Rollback migrations
-php artisan migrate:rollback
-
-```
-
-## 🧪 Testing
-
-```bash
-# Run all tests
-php artisan test
-
-# Run specific test
-php artisan test tests/Feature/ExampleTest.php
-
-# Run with coverage
-php artisan test --coverage
-```
-
-## 📊 Database Schema
-
-### Tabel Utama
-- `users` - Data pengguna sistem
-- `tb_staff` - Data staf perpustakaan
-- `tb_pelatihan` - Data pelatihan staf
-- `tb_sertifikasi` - Data sertifikasi
-- `tb_skp` - Sistem penilaian kinerja
-- `tb_ijazah` - Data ijazah
-- `tb_transkrip` - Data transkrip nilai
-- `tb_mou` - Memorandum of understanding
-- `m_viscorner` & `m_vishistory` - Data kunjungan
-
-## 🔐 Hak Akses
-
-### Role Pengguna
-- **Admin**: Akses penuh ke semua fitur
-- **Staff**: Akses terbatas sesuai dengan peran
-- **Guest**: Akses hanya untuk melihat laporan
-
-## 📱 API Endpoints
-
-### Authentication
-- `POST /api/login` - Login pengguna
-- `POST /api/register` - Registrasi pengguna
-- `POST /api/logout` - Logout pengguna
-
-### Data Management
-- `GET /api/staff` - Mendapatkan data staf
-- `POST /api/staff` - Menambah data staf
-- `PUT /api/staff/{id}` - Update data staf
-- `DELETE /api/staff/{id}` - Hapus data staf
-
-## 🐳 Docker Support
-
-### Build & Run with Docker
-```bash
-# Build image
-docker build -t akreditasi-app .
-
-# Run container
-docker-compose up -d
-```
-
-## 🚀 Deployment
-
-### Production Checklist
-- [ ] Set `APP_ENV=production`
-- [ ] Set `APP_DEBUG=false`
-- [ ] Configure proper mail settings
-- [ ] Set up SSL certificate
-- [ ] Configure backup strategy
-- [ ] Set up monitoring
-- [ ] Optimize application
-- [ ] Configure queue workers
-
-### Server Requirements
-- Ubuntu 20.04+ / CentOS 8+
-- PHP 8.2+
-- MySQL 8.0+
-- Redis
-- Supervisor (for queue workers)
-- Nginx/Apache
-
-## 🤝 Kontribusi
-
-1. Fork repository
-2. Buat branch fitur (`git checkout -b feature/AmazingFeature`)
-3. Commit perubahan (`git commit -m 'Add some AmazingFeature'`)
-4. Push ke branch (`git push origin feature/AmazingFeature`)
-5. Buat Pull Request
-
-## 📄 Lisensi
-
-Proyek ini dilisensikan di bawah [MIT License](LICENSE).
-
-## 👥 Tim Pengembang
-
-- **Lead Developer**: Muhammad Asharul Maali
-- **UI/UX Designer**: Ammar Miftahudin Anshori
-- **Database Admin**: Khoiruddin Nur Wahid
-
-## 📞 Kontak
-
-Untuk pertanyaan atau dukungan, silakan hubungi:
-- Email: perpus@ums.ac.id
-- Phone: +62813 2685 9003
-- Website: https://library.ums.ac.id
-
-## 📝 Changelog
-
-### v1.0.0 (2024-01-01)
-- Initial release
-- Basic CRUD functionality
-- Authentication system
-- Dashboard analytics
+Aplikasi web berbasis **Laravel 13** untuk pelaporan statistik perpustakaan, kebutuhan akreditasi, pemantauan sirkulasi/koleksi/kunjungan, serta Asisten Data AI berbasis data Koha dan Visitor History.
 
 ---
 
-**Dikembangkan dengan ❤️ untuk mendukung akreditasi perpustakaan universitas**
+## Fitur Utama
+
+### 1. Dashboard & Laporan Statistik
+- **Dashboard Utama** (`/dashboard`): Ringkasan kunjungan harian, sebaran fakultas, jumlah judul, eksemplar, peminjaman aktif, dan pre-warm cache berkala (`php artisan dashboard:warm`).
+- **Statistik Kunjungan**: Keseluruhan (filter lokasi/periode + export PDF), Harian, Per Fakultas, Per Prodi, dan Cek Kehadiran anggota.
+- **Statistik Koleksi**: Textbook, E-Book, Jurnal, E-Jurnal, Periodikal, Referensi, Prosiding, Koleksi Per Prodi, Rekap Fakultas, dan Tren Pertambahan Koleksi (khusus pustakawan).
+- **Statistik Peminjaman (Sirkulasi)**: Keseluruhan (breakdown issue/renew/return + PDF/CSV), Peminjaman Berlangsung (DataTables), Per Prodi, Per Fakultas, Buku Terlaris Prodi, dan Cek Pinjaman anggota.
+- **Statistik Penggunaan**: Keterpakaian Koleksi (PDF + detail), Cek Histori Buku, dan Buku Terlaris.
+- **Reward**: Leaderboard Pemustaka & Peminjam Teraktif beserta export CSV.
+
+### 2. Administrasi & Pengaturan (Khusus Pustakawan)
+- **Pengaturan CN Class & Fakultas**: Pemetaan aturan DDC (`cnclass_rulesets`) dan prodi/fakultas (`faculties`) dengan caching Redis.
+- **Whitelist Prodi Tampil**: Pengelolaan kode prodi aktif di `storage/app/prodi_whitelist.json`.
+- **Audit Trail (`activity_logs`)**: Pencatatan aktivitas request web dan export CSV log.
+- **Asisten Data AI**: Query analitik read-only tervalidasi (`AiSafeQueryService`) untuk data Koha dan kunjungan dengan redaksi PII sebelum dikirim ke LLM.
+
+### 3. REST API v1
+- Endpoint JSON read-only (`/api/v1/*`) dengan header `X-API-KEY` (atau Bearer Token) dan rate limiting 60 req/menit. Lihat detail lengkap di [API_DOCUMENTATION.md](API_DOCUMENTATION.md).
+
+---
+
+## Stack Teknologi
+
+- **Backend**: Laravel 13, PHP 8.2+ (8.4 pada image Docker), Pest PHP
+- **Database** (terpisah berdasarkan fungsi):
+  - `mysql` (default): DB internal aplikasi (`users`, `activity_logs`, `cnclass_rulesets`, `cnclass_prodi_mappings`, `faculties`, `faculty_prodi_mappings`)
+  - `mysql2`: DB Koha utama (read-only)
+  - `satellite`: DB kunjungan (`visitorhistory`, `visitorcorner`, read-only — fallback ke `DB_*` bila `DB_SATELLITE_*` belum diisi)
+- **Cache, Session & Queue**: Redis (`phpredis`)
+- **Frontend**: Blade, Bootstrap 5.3.3, ApexCharts, DataTables, jQuery — seluruh aset CSS/JS/ikon dilayani lokal dari `public/vendor/` (tanpa CDN eksternal)
+- **Autentikasi & Keamanan**: CAS SSO UMS (`apereo/phpcas`) dengan verifikasi wajib patron Koha, `SecurityHeaders` (HSTS, CSP, Permissions-Policy), `SessionTimeout`, `TrustProxies`, dan `ApiKeyMiddleware`.
+
+---
+
+## Setup Lokal (Ringkas)
+
+1. Salin environment dan lengkapi konfigurasi:
+   ```bash
+   cp .env.example .env
+   ```
+2. Jalankan stack Docker lokal & install dependensi (lihat [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) untuk panduan lengkap):
+   ```bash
+   docker compose up -d --build
+   docker compose exec app composer install
+   docker compose exec app php artisan key:generate
+   docker compose exec app php artisan migrate
+   ```
+3. Jalankan pengujian otomatis (menggunakan SQLite `:memory:`, aman tanpa menyentuh Koha/Satellite):
+   ```bash
+   docker compose exec app php artisan test
+   ```
+
+---
+
+## Hak Akses
+
+- **`librarian` (Pustakawan)**: Patron Koha dengan `categorycode = LIBRARIAN`. Memiliki akses ke seluruh laporan statistik ditambah menu **Pengaturan**, **Tren Pertambahan**, **Audit Trail**, **Asisten Data AI**, dan dokumentasi Swagger (jika diaktifkan).
+- **`patron` (Pemustaka Terdaftar Koha)**: Pengguna CAS SSO UMS yang memiliki data patron valid di Koha (`koha_patron_id` terisi). Dapat mengakses dashboard dan laporan statistik non-admin.
+- **Pengguna CAS Non-Koha**: Ditolak saat callback CAS dan tidak dibuatkan akun lokal.
+
+---
+
+## Kontak & Lisensi
+
+- Email: perpus@ums.ac.id
+- Website: https://library.ums.ac.id
+- Lisensi: [MIT License](LICENSE)

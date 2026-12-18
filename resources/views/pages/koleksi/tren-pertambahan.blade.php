@@ -476,7 +476,7 @@
                     <div class="spinner-border text-primary" role="status">
                         <span class="visually-hidden">Loading...</span>
                     </div>
-                    <p class="text-muted mt-2">Memuat daftar buku periode ${label}...</p>
+                    <p class="text-muted mt-2">Memuat daftar buku periode ${escHtml(label)}...</p>
                 </div>
             `;
 

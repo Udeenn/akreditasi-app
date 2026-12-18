@@ -5,6 +5,40 @@ namespace App\Traits;
 trait CsvExportable
 {
     /**
+     * Netralkan potensi CSV Formula Injection (CWE-1236) pada sel string.
+     */
+    public static function sanitizeCsvCell(mixed $value): mixed
+    {
+        if ($value === null || is_int($value) || is_float($value) || is_bool($value)) {
+            return $value;
+        }
+
+        $str = (string) $value;
+        if ($str === '') {
+            return '';
+        }
+
+        // Pertahankan angka negatif murni (mis. -15 atau -12.5%), netralkan ekspresi/formula lainnya.
+        if (preg_match('/^-\d+(?:\.\d+)?%?$/', $str)) {
+            return $str;
+        }
+
+        if (preg_match('/^(?:[\t\r]|[\x20]*[=+\-@])/', $str)) {
+            return "'" . $str;
+        }
+
+        return $str;
+    }
+
+    /**
+     * Sanitasi seluruh sel dalam satu baris CSV sebelum ditulis dengan fputcsv.
+     */
+    public static function sanitizeCsvRow(array $row): array
+    {
+        return array_map([self::class, 'sanitizeCsvCell'], $row);
+    }
+
+    /**
      * Helper sentral untuk mengekspor data ke file CSV.
      * Secara otomatis menangani BOM UTF-8 dan header standar.
      *
@@ -30,14 +64,14 @@ trait CsvExportable
 
             // Judul opsional
             foreach ($titles as $title) {
-                fputcsv($file, [$title], $delimiter);
+                fputcsv($file, self::sanitizeCsvRow([$title]), $delimiter);
             }
             if (!empty($titles)) {
                 fputcsv($file, [], $delimiter); // Baris kosong pemisah
             }
 
             // Header kolom tabel
-            fputcsv($file, $headers, $delimiter);
+            fputcsv($file, self::sanitizeCsvRow($headers), $delimiter);
 
             $index = 1;
             foreach ($data as $row) {
@@ -46,11 +80,11 @@ trait CsvExportable
                     // Cek apakah $rowData merupakan array 2 dimensi (mengembalikan multi-baris)
                     if (isset($rowData[0]) && is_array($rowData[0])) {
                         foreach ($rowData as $r) {
-                            fputcsv($file, $r, $delimiter);
+                            fputcsv($file, self::sanitizeCsvRow($r), $delimiter);
                         }
                     } else {
                         // Single row
-                        fputcsv($file, $rowData, $delimiter);
+                        fputcsv($file, self::sanitizeCsvRow($rowData), $delimiter);
                     }
                     $index++;
                 }
@@ -59,7 +93,7 @@ trait CsvExportable
             // Footer opsional
             if (!empty($footerRow)) {
                 fputcsv($file, [], $delimiter);
-                fputcsv($file, $footerRow, $delimiter);
+                fputcsv($file, self::sanitizeCsvRow($footerRow), $delimiter);
             }
 
             fclose($file);

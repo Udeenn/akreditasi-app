@@ -49,8 +49,7 @@ RUN rm -rf bootstrap/cache/*.php && composer dump-autoload --optimize
 FROM php:8.4-fpm-alpine
 WORKDIR /var/www/html
 
-# Install ekstensi PHP yang HANYA dibutuhkan saat runtime
-RUN sed -i 's/https/http/' /etc/apk/repositories
+# Install ekstensi PHP yang HANYA dibutuhkan saat runtime (tetap gunakan HTTPS repository)
 RUN apk add --no-cache \
     libpng \
     libjpeg \
@@ -80,13 +79,21 @@ RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framewor
     && chown -R www-data:www-data storage bootstrap/cache vendor \
     && chmod -R 775 storage bootstrap/cache vendor
 
-# Konfigurasi PHP & OPcache untuk stabilitas production
+# Konfigurasi PHP & OPcache untuk stabilitas dan hardening production
 RUN { \
     echo 'memory_limit = 512M'; \
     echo 'max_execution_time = 300'; \
     echo 'post_max_size = 25M'; \
     echo 'upload_max_filesize = 25M'; \
     echo 'expose_php = Off'; \
+    echo 'display_errors = Off'; \
+    echo 'display_startup_errors = Off'; \
+    echo 'log_errors = On'; \
+    echo 'cgi.fix_pathinfo = 0'; \
+    echo 'allow_url_include = Off'; \
+    echo 'session.use_strict_mode = 1'; \
+    echo 'session.cookie_httponly = 1'; \
+    echo 'session.cookie_samesite = Lax'; \
     echo 'opcache.enable = 1'; \
     echo 'opcache.memory_consumption = 192'; \
     echo 'opcache.interned_strings_buffer = 16'; \

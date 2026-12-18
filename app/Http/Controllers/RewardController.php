@@ -256,7 +256,7 @@ class RewardController extends Controller
                     $rank = 1;
                     $prevCat = $row['kategori'];
                 }
-                fputcsv($file, [$rank++, $row['kategori'], $row['cardnumber'], $row['nama'], $row['jumlah']], ';');
+                fputcsv($file, \App\Traits\CsvExportable::sanitizeCsvRow([$rank++, $row['kategori'], $row['cardnumber'], $row['nama'], $row['jumlah']]), ';');
             }
         } else {
             fputcsv($file, ['Tidak ada data ditemukan untuk periode ini'], ';');
@@ -354,7 +354,7 @@ class RewardController extends Controller
                     $rank = 1;
                     $prevCat = $row['kategori'];
                 }
-                fputcsv($file, [$rank++, $row['kategori'], $row['cardnumber'], $row['nama'], $row['jumlah']], ';');
+                fputcsv($file, \App\Traits\CsvExportable::sanitizeCsvRow([$rank++, $row['kategori'], $row['cardnumber'], $row['nama'], $row['jumlah']]), ';');
             }
         } else {
             fputcsv($file, ['Tidak ada data transaksi peminjaman untuk periode ini'], ';');

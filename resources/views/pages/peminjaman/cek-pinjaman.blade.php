@@ -309,14 +309,7 @@
                                 else if (header.includes('Judul')) val = row.title;
                                 else if (header.includes('Pengarang')) val = row.author;
 
-                                // Clean value
-                                let text = val ? String(val) : '';
-                                text = text.replace(/"/g, '""');
-                                if (text.includes(delimiter) || text.includes('"') || text
-                                    .includes('\n')) {
-                                    text = `"${text}"`;
-                                }
-                                return text;
+                                return csvCell(val ?? '', delimiter);
                             });
                             csv.push(rowData.join(delimiter));
                         });
@@ -423,11 +416,11 @@
                     // Pastikan key ini SAMA dengan yang ada di Controller (map function)
                     result.data.forEach(row => {
                         const rowData = [
-                            row.tanggal_waktu,
-                            row.tipe,
-                            `"${row.barcode}"`, // Quote agar tidak jadi scientific number di Excel
-                            `"${(row.judul || '').replace(/"/g, '""')}"`, // Escape double quotes
-                            `"${(row.pengarang || '').replace(/"/g, '""')}"`
+                            csvCell(row.tanggal_waktu, delimiter),
+                            csvCell(row.tipe, delimiter),
+                            csvCell(row.barcode || '', delimiter, true), // Quote agar tidak jadi scientific number di Excel
+                            csvCell(row.judul || '', delimiter, true),
+                            csvCell(row.pengarang || '', delimiter, true)
                         ];
                         csv.push(rowData.join(delimiter));
                     });

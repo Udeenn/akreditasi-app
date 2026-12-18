@@ -108,3 +108,41 @@ test('api v1 requires valid non-placeholder API key', function () {
         ->getJson('/_test/api-ping')
         ->assertStatus(500);
 });
+
+test('csv exporters neutralize formula injection payloads in backend and shared JS helpers', function () {
+    expect(\App\Traits\CsvExportable::sanitizeCsvCell('=1+1'))->toBe("'=1+1");
+    expect(\App\Traits\CsvExportable::sanitizeCsvCell('+cmd|calc'))->toBe("'+cmd|calc");
+    expect(\App\Traits\CsvExportable::sanitizeCsvCell('-cmd|calc'))->toBe("'-cmd|calc");
+    expect(\App\Traits\CsvExportable::sanitizeCsvCell('@SUM(A1:A2)'))->toBe("'@SUM(A1:A2)");
+    expect(\App\Traits\CsvExportable::sanitizeCsvCell("\t=1+1"))->toBe("'\t=1+1");
+    expect(\App\Traits\CsvExportable::sanitizeCsvCell('-15'))->toBe('-15');
+    expect(\App\Traits\CsvExportable::sanitizeCsvCell('-12.5%'))->toBe('-12.5%');
+
+    $paginationJs = file_get_contents(public_path('js/app-pagination.js'));
+    expect($paginationJs)
+        ->toContain('window.sanitizeCsvCell')
+        ->toContain('window.csvCell');
+});
+
+test('production php dockerfile and nginx configs enforce FastCGI and php.ini hardening', function () {
+    $prodDockerfile = file_get_contents(base_path('.docker/php/Dockerfile.prod'));
+    expect($prodDockerfile)
+        ->not->toContain("sed -i 's/https/http/'")
+        ->toContain('expose_php = Off')
+        ->toContain('display_errors = Off')
+        ->toContain('cgi.fix_pathinfo = 0')
+        ->toContain('allow_url_include = Off')
+        ->toContain('session.use_strict_mode = 1');
+
+    foreach ([
+        '.docker/nginx/datapustaka.conf',
+        '.docker/nginx/local.conf',
+        '.docker/nginx/mam-local.conf',
+    ] as $confPath) {
+        $conf = file_get_contents(base_path($confPath));
+        expect($conf)
+            ->toContain('try_files $uri =404;')
+            ->toContain('location ~* ^/storage/.*\.php$')
+            ->toContain('fastcgi_hide_header X-Powered-By;');
+    }
+});

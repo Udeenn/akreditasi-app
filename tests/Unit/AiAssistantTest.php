@@ -11,6 +11,9 @@ it('allows valid read-only SELECT queries and enforces LIMIT 100', function () {
 
     $q2 = $svc->validateReadOnlySql('satellite', 'SELECT COUNT(*) as total FROM visitorhistory LIMIT 500');
     expect($q2)->toEndWith('LIMIT 100');
+
+    $q3 = $svc->validateReadOnlySql('mysql2', 'SELECT COUNT(*) as total FROM (SELECT cardnumber FROM borrowers) sub');
+    expect($q3)->toEndWith('LIMIT 100');
 });
 
 it('rejects destructive SQL, unapproved tables, sensitive columns, and MySQL metadata functions', function () {
@@ -27,6 +30,9 @@ it('rejects destructive SQL, unapproved tables, sensitive columns, and MySQL met
         ['mysql2', 'SELECT cardnumber FROM borrowers -- comment'],
         ['mysql2', 'SELECT * FROM db_data.users'],
         ['mysql2', 'SELECT cardnumber FROM borrowers UNION SELECT id FROM users'],
+        ['mysql2', 'SELECT * FROM borrowers, systempreferences'],
+        ['mysql2', 'SELECT * FROM borrowers b JOIN borrower_attributes ba ON b.borrowernumber = ba.borrowernumber, action_logs'],
+        ['mysql2', 'SELECT * FROM (borrowers, biblio)'],
         ['mysql2', 'SELECT DATABASE() FROM borrowers'],
         ['satellite',  'SELECT VERSION() FROM visitorhistory'],
     ];

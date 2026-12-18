@@ -440,11 +440,11 @@
                                 res.data.forEach((item, index) => {
                                     let row = `
                                     <tr>
-                                        <td class="ps-4 text-center text-body fw-bold">${(res.from || 1) + index}</td>
-                                        <td class="fw-medium text-body">${item.cardnumber}</td>
-                                        <td class="text-body">${item.nama}</td>
+                                        <td class="ps-4 text-center text-body fw-bold">${Number(res.from || 1) + index}</td>
+                                        <td class="fw-medium text-body">${escHtml(item.cardnumber)}</td>
+                                        <td class="text-body">${escHtml(item.nama)}</td>
                                         <td class="pe-4 text-center">
-                                            <span class="badge border text-body fw-normal px-3">${item.visit_count}</span>
+                                            <span class="badge border text-body fw-normal px-3">${Number(item.visit_count || 0)}</span>
                                         </td>
                                     </tr>
                                 `;
@@ -574,10 +574,6 @@
                   // --- DAFTAR MAHASISWA SETUP ---
                   const rankingMahasiswa = @json($rankingMahasiswa ?? []);
                   let currentRankingLimit = 10;
-
-                  const escHtml = (str) => String(str ?? '').replace(/[&<>"']/g, (m) => ({
-                      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-                  }[m]));
 
                   window.renderProdiRanking = function(limit) {
                       const q = ($('#searchMahasiswaInput').val() || '').trim().toLowerCase();

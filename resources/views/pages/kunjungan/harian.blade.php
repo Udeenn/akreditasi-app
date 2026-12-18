@@ -378,9 +378,9 @@
                                 }
 
                                 const rowData = [
-                                    `"${counter++}"`,
-                                    `"${displayDate.replace(/"/g, '""')}"`,
-                                    `"${row.jumlah_kunjungan_harian}"`
+                                    csvCell(counter++, delimiter, true),
+                                    csvCell(displayDate, delimiter, true),
+                                    csvCell(row.jumlah_kunjungan_harian, delimiter, true)
                                 ];
                                 csv.push(rowData.join(delimiter));
                             });
@@ -517,10 +517,10 @@
                             result.data.forEach((pengunjung, index) => {
                                 const tr = document.createElement('tr');
                                 tr.innerHTML = `
-                        <td>${(result.from || 0) + index}</td>
-                        <td>${pengunjung.nama}</td>
-                        <td>${pengunjung.cardnumber}</td>
-                        <td><span class="badge bg-secondary l">${pengunjung.visit_count}x</span></td>
+                        <td>${Number(result.from || 0) + index}</td>
+                        <td>${escHtml(pengunjung.nama)}</td>
+                        <td>${escHtml(pengunjung.cardnumber)}</td>
+                        <td><span class="badge bg-secondary l">${Number(pengunjung.visit_count || 0)}x</span></td>
                     `;
                                 tbodyDetailPengunjung.appendChild(tr);
                             });
@@ -533,7 +533,7 @@
                         }
                     } else {
                         tbodyDetailPengunjung.innerHTML =
-                            `<tr><td colspan="4" class="text-danger text-center">Error: ${result.error || 'Gagal memuat detail pengunjung.'}</td></tr>`;
+                            `<tr><td colspan="4" class="text-danger text-center">Error: ${escHtml(result.error || 'Gagal memuat detail pengunjung.')}</td></tr>`;
                         console.error('Error fetching detail:', result.error);
                     }
                 } catch (error) {
@@ -586,10 +586,10 @@
                         let counter = 1;
                         result.data.forEach(pengunjung => {
                             const rowData = [
-                                `"${counter++}"`,
-                                `"${pengunjung.nama.replace(/"/g, '""')}"`,
-                                `"${pengunjung.cardnumber.replace(/"/g, '""')}"`,
-                                `"${pengunjung.visit_count}"`
+                                csvCell(counter++, delimiter, true),
+                                csvCell(pengunjung.nama || '', delimiter, true),
+                                csvCell(pengunjung.cardnumber || '', delimiter, true),
+                                csvCell(pengunjung.visit_count || 0, delimiter, true)
                             ];
                             csv.push(rowData.join(delimiter));
                         });
