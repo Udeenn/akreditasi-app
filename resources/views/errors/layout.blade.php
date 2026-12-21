@@ -188,4 +188,22 @@
         });
     </script>
 </body>
+<!-- Default Statcounter code for Data Statistik
+http://data-lib.ums.ac.id -->
+<script type="text/javascript">
+    var sc_project=13382727; 
+    var sc_invisible=1; 
+    var sc_security="d3091c76"; 
+    </script>
+    <script type="text/javascript"
+    src="https://www.statcounter.com/counter/counter.js"
+    async></script>
+    <noscript><div class="statcounter"><a title="Web Analytics"
+    href="https://statcounter.com/" target="_blank"><img
+    class="statcounter"
+    src="https://c.statcounter.com/13382727/0/d3091c76/1/"
+    alt="Web Analytics"
+    referrerPolicy="no-referrer-when-downgrade"></a></div>
+</noscript>
+<!-- End of Statcounter Code -->
 </html>
