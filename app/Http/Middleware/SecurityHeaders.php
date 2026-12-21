@@ -107,15 +107,51 @@ class SecurityHeaders
 
     // ── Helpers ───────────────────────────────────────────────────────
 
+    /**
+     * Kembalikan Measurement ID GA4 yang valid jika tracking aktif pada environment saat ini.
+     */
+    public static function activeGaMeasurementId(): ?string
+    {
+        $id = trim((string) config('services.google_analytics.measurement_id', ''));
+        if ($id === '' || ! preg_match('/^G-[A-Z0-9]+$/i', $id)) {
+            return null;
+        }
+
+        if (! app()->environment('production') && ! config('services.google_analytics.enabled_in_non_production', false)) {
+            return null;
+        }
+
+        return $id;
+    }
+
     private function buildCsp(): string
     {
+        $scriptSources = $this->allowedScriptSources;
+        $imgSources = $this->allowedImgSources;
+        $connectSources = $this->allowedConnectSources;
+
+        if (self::activeGaMeasurementId() !== null) {
+            $scriptSources[] = 'https://www.googletagmanager.com';
+            $imgSources = array_merge($imgSources, [
+                'https://www.googletagmanager.com',
+                'https://www.google-analytics.com',
+                'https://*.google-analytics.com',
+            ]);
+            $connectSources = array_merge($connectSources, [
+                'https://www.google-analytics.com',
+                'https://*.google-analytics.com',
+                'https://*.analytics.google.com',
+                'https://*.googletagmanager.com',
+            ]);
+        }
+
         $directives = [
             "default-src 'self'",
-            "script-src " . implode(' ', $this->allowedScriptSources),
+            "script-src " . implode(' ', $scriptSources),
             "style-src "  . implode(' ', $this->allowedStyleSources),
             "font-src "   . implode(' ', $this->allowedFontSources),
-            "img-src "    . implode(' ', $this->allowedImgSources),
-            "connect-src " . implode(' ', $this->allowedConnectSources),
+            "img-src "    . implode(' ', $imgSources),
+            "connect-src " . implode(' ', $connectSources),
             "frame-src "  . implode(' ', $this->allowedFrameSources),
             "object-src 'none'",
             "base-uri 'self'",

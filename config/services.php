@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'google_analytics' => [
+        'measurement_id' => env('GA_MEASUREMENT_ID'),
+        'enabled_in_non_production' => (bool) env('GA_ENABLE_IN_NON_PROD', false),
+    ],
+
 ];

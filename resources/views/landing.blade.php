@@ -319,6 +319,7 @@
             }
         }
     </style>
+    @include('partials.google-analytics')
 </head>
 
 <body>

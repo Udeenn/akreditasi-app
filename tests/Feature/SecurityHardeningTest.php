@@ -146,3 +146,36 @@ test('production php dockerfile and nginx configs enforce FastCGI and php.ini ha
             ->toContain('fastcgi_hide_header X-Powered-By;');
     }
 });
+
+test('google analytics 4 snippet and CSP origins are omitted when unconfigured or invalid and enabled only in production', function () {
+    Config::set('services.google_analytics.measurement_id', 'G-TEST1234AB');
+    Config::set('services.google_analytics.enabled_in_non_production', false);
+
+    $nonProd = $this->get('/');
+    $nonProd->assertOk()->assertDontSee('googletagmanager.com/gtag/js');
+    expect($nonProd->headers->get('Content-Security-Policy'))->not->toContain('googletagmanager.com');
+
+    app()->detectEnvironment(fn () => 'production');
+    Config::set('services.google_analytics.measurement_id', 'INVALID<script>');
+
+    $invalid = $this->get('https://mam.ums.ac.id/');
+    $invalid->assertOk()->assertDontSee('INVALID<script>');
+    expect($invalid->headers->get('Content-Security-Policy'))->not->toContain('googletagmanager.com');
+
+    Config::set('services.google_analytics.measurement_id', 'G-TEST1234AB');
+
+    $landing = $this->get('https://mam.ums.ac.id/');
+    $landing->assertOk()
+        ->assertSee('https://www.googletagmanager.com/gtag/js?id=G-TEST1234AB', false)
+        ->assertSee("gtag('config', \"G-TEST1234AB\")", false);
+
+    $csp = $landing->headers->get('Content-Security-Policy');
+    expect($csp)
+        ->toContain("script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com")
+        ->toContain('https://www.google-analytics.com')
+        ->toContain('https://*.google-analytics.com');
+
+    $member = makeTestUser('member');
+    $authed = $this->actingAs($member)->get('https://mam.ums.ac.id/credit');
+    $authed->assertOk()->assertSee('https://www.googletagmanager.com/gtag/js?id=G-TEST1234AB', false);
+});
